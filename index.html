@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-stack with Flask</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs">Digital Software Development · T Level</p>
+      <h1>Full-stack with Flask</h1>
+      <p>Eight short lessons that take you from a single HTML page to a working website with a Flask back end and a MariaDB database, running together in Docker — the stack for your occupational specialism project.</p>
+    </div>
+    <svg viewBox="0 0 520 240" role="img" aria-label="The finished stack: a browser talks to a Flask container, which talks to a MariaDB container, both inside Docker Compose.">
+      <rect x="150" y="20" width="362" height="200" rx="14" fill="none" stroke="#8fd3ff" stroke-dasharray="6 6" stroke-opacity=".7"/>
+      <text x="166" y="44" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">docker compose</text>
+      <rect x="8" y="78" width="112" height="90" rx="10" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <text x="64" y="118" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Browser</text>
+      <text x="64" y="138" text-anchor="middle" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">HTML · CSS · JS</text>
+      <rect x="180" y="70" width="140" height="110" rx="12" fill="#ff5c8a" fill-opacity=".16" stroke="#ff5c8a"/>
+      <text x="250" y="112" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="17">Flask</text>
+      <text x="250" y="134" text-anchor="middle" fill="#ffd0dd" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">back end · lessons 1–5</text>
+      <rect x="356" y="70" width="140" height="110" rx="12" fill="#12355a" stroke="#8fd3ff"/>
+      <ellipse cx="426" cy="98" rx="26" ry="8" fill="none" stroke="#8fd3ff"/>
+      <path d="M400 98v26c0 4 12 8 26 8s26-4 26-8V98" fill="none" stroke="#8fd3ff"/>
+      <text x="426" y="152" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="15">MariaDB</text>
+      <text x="426" y="170" text-anchor="middle" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">lessons 6–8</text>
+      <path d="M120 116H176M176 132H120" stroke="#8fd3ff" stroke-width="2"/>
+      <path d="M320 116H352M352 132H320" stroke="#8fd3ff" stroke-width="2"/>
+    </svg>
+  </div>
+</header>
+<main>
+<div class="col">
+<section>
+  <h2>The route through</h2>
+  <p class="lead">Each lesson is 40–50 minutes and ends with something working. Do them in order — each one builds on the last. From Lesson 3 you build <strong>Pixel Club</strong>, a site for the college games society, which has the same structure as your own project will.</p>
+  <ul class="road">
+    <li class="live"><span class="n">1</span><span><a href="lessons/0001-your-first-flask-page.html"><strong>Your first Flask page</strong></a><span class="stage">Routes, templates and static CSS</span></span><span class="tag">Front end</span></li>
+    <li class="live"><span class="n">2</span><span><a href="lessons/0002-flask-in-a-container.html"><strong>Flask in a container</strong></a><span class="stage">Dockerfile, images, containers, ports, Compose watch</span></span><span class="tag">Docker</span></li>
+    <li class="live"><span class="n">3</span><span><a href="lessons/0003-one-layout-for-every-page.html"><strong>One layout for every page</strong></a><span class="stage">Template inheritance with base.html, nav links</span></span><span class="tag">Front end</span></li>
+    <li class="live"><span class="n">4</span><span><a href="lessons/0004-pages-built-from-data.html"><strong>Pages built from data</strong></a><span class="stage">Passing data to Jinja, for, if and filters</span></span><span class="tag">Back end</span></li>
+    <li class="live"><span class="n">5</span><span><a href="lessons/0005-forms.html"><strong>Forms: talking back to the server</strong></a><span class="stage">GET and POST, validation, redirect after POST</span></span><span class="tag">Back end</span></li>
+    <li class="live"><span class="n">6</span><span><a href="lessons/0006-adding-mariadb-with-compose.html"><strong>Adding MariaDB with Compose</strong></a><span class="stage">Two services, environment variables, volumes, healthchecks</span></span><span class="tag">Database</span></li>
+    <li class="live"><span class="n">7</span><span><a href="lessons/0007-reading-from-the-database.html"><strong>Reading from the database</strong></a><span class="stage">MariaDB Connector/Python, SELECT into a template</span></span><span class="tag">Database</span></li>
+    <li class="live"><span class="n">8</span><span><a href="lessons/0008-saving-to-the-database.html"><strong>Saving to the database</strong></a><span class="stage">INSERT from a form, commit, SQL injection</span></span><span class="tag">Database</span></li>
+  </ul>
+</section>
+<section>
+  <h2>Keep these open</h2>
+  <ul>
+    <li><a href="reference/flask-cheatsheet.html">Flask cheat sheet</a> — commands, layout, common errors</li>
+    <li><a href="reference/glossary.html">Glossary</a> — every term the course uses</li>
+    <li><a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask Quickstart</a> — the official documentation</li>
+  </ul>
+</section>
+</div>
+</main>
+<script src="assets/course.js"></script>
+</body>
+</html>

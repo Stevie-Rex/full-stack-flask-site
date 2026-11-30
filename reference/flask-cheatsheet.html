@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flask cheat sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner" style="grid-template-columns:minmax(0,1fr)">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Reference</p>
+      <h1>Flask, Docker &amp; MariaDB cheat sheet</h1>
+      <p>Everything from the eight lessons on one page. Print it or keep it open beside VS Code.</p>
+    </div>
+  </div>
+</header>
+<main>
+<div class="col">
+<p class="meta"><a href="#layout">Layout</a><a href="#docker">Docker</a><a href="#flask">Flask</a><a href="#jinja">Jinja</a><a href="#forms">Forms</a><a href="#db">Database</a><a href="#errors">Errors</a></p>
+
+<section id="layout">
+  <h2>Project layout (finished)</h2>
+  <div class="tree">my-flask-site/
+├── app.py              ← routes
+├── db.py               ← get_connection()
+├── requirements.txt    ← Flask, mariadb
+├── Dockerfile          ← recipe for the web image
+├── compose.yaml        ← web + db services
+├── .dockerignore
+├── db/
+│   └── init.sql        ← runs once, on an empty volume
+├── <b>templates/</b>          ← base.html + one file per page
+└── <b>static/</b>             ← CSS, images, JavaScript</div>
+</section>
+
+<section id="docker">
+  <h2>Docker commands</h2>
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>docker compose up --watch</code></td><td>Start everything; sync edits into the container</td></tr>
+      <tr><td><code>docker compose up --build --watch</code></td><td>Same, but rebuild images first (after changing the Dockerfile)</td></tr>
+      <tr><td><code>docker compose down</code></td><td>Stop and remove containers. <strong>Data in volumes is kept.</strong></td></tr>
+      <tr><td><code>docker compose down -v</code></td><td>Also delete volumes — wipes the database, re-runs <code>init.sql</code> next time</td></tr>
+      <tr><td><code>docker compose ps</code></td><td>What's running, and whether db is healthy</td></tr>
+      <tr><td><code>docker compose logs web</code></td><td>Everything Flask printed, including tracebacks</td></tr>
+      <tr><td><code>docker compose exec db mariadb -u pixel -ppixelpass pixelclub</code></td><td>Open the MariaDB client inside the db container</td></tr>
+      <tr><td><code>docker build -t name .</code> / <code>docker run --rm -p 5000:5000 name</code></td><td>Build and run one image without Compose</td></tr>
+    </tbody>
+  </table>
+  <p>Ports are always <code>host:container</code>. Inside Compose, services reach each other by service name (<code>db</code>), not <code>localhost</code>.</p>
+</section>
+
+<section id="flask">
+  <h2>Flask</h2>
+  <div class="code"><pre><code>from flask import Flask, render_template, request, redirect, url_for, abort
+
+app = Flask(__name__)
+
+@app.route("/")                         # URL → function
+def home():
+    return render_template("index.html")
+
+@app.route("/games/&lt;int:game_id&gt;")       # number from the URL
+def game_detail(game_id):
+    ...
+    abort(404)                          # send "not found"</code></pre></div>
+  <table>
+    <tbody>
+      <tr><td><code>render_template("x.html", games=games)</code></td><td>Render a template; <code>games</code> becomes a template variable</td></tr>
+      <tr><td><code>url_for('about')</code></td><td>URL for a <em>function</em> name → <code>/about</code></td></tr>
+      <tr><td><code>url_for('game_detail', game_id=3)</code></td><td>→ <code>/games/3</code></td></tr>
+      <tr><td><code>url_for('static', filename='style.css')</code></td><td>→ <code>/static/style.css</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="jinja">
+  <h2>Jinja templates</h2>
+  <div class="code"><span class="file">templates/base.html (part)</span><pre><code>&lt;title&gt;{% block title %}Home{% endblock %} · Pixel Club&lt;/title&gt;
+...
+&lt;main&gt;{% block content %}{% endblock %}&lt;/main&gt;</code></pre></div>
+  <div class="code"><span class="file">templates/games.html</span><pre><code>{% extends "base.html" %}
+{% block title %}Games{% endblock %}
+{% block content %}
+  &lt;p&gt;{{ games|length }} games&lt;/p&gt;
+  {% for game in games %}
+    &lt;h2&gt;{{ game.title }}&lt;/h2&gt;
+    {% if game.favourite %}&lt;span&gt;Favourite&lt;/span&gt;{% endif %}
+  {% else %}
+    &lt;p&gt;No games yet.&lt;/p&gt;
+  {% endfor %}
+{% endblock %}</code></pre></div>
+  <p><code>{{ }}</code> outputs (and escapes HTML) · <code>{% %}</code> runs logic · a misspelt variable prints <em>nothing</em>, with no error.</p>
+</section>
+
+<section id="forms">
+  <h2>Forms</h2>
+  <div class="code"><pre><code>@app.route("/suggest", methods=["GET", "POST"])
+def suggest():
+    error = None
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        players = request.form.get("players", type=int)   # None if not a number
+        if not title:
+            error = "Please enter a game title."
+        else:
+            # ...save...
+            return redirect(url_for("games_page"))   # Post/Redirect/Get
+    return render_template("suggest.html", error=error)</code></pre></div>
+  <p>HTML: <code>&lt;form method="post"&gt;</code> and a <code>name="…"</code> on every input. Always validate on the server.</p>
+</section>
+
+<section id="db">
+  <h2>Database (MariaDB Connector/Python)</h2>
+  <div class="code"><pre><code># read
+with get_connection() as conn:
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM games WHERE id = ?", (game_id,))
+    game = cursor.fetchone()          # or fetchall()
+
+# write
+with get_connection() as conn:
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO games (title, genre) VALUES (?, ?)", (title, genre))
+    conn.commit()                     # without this, nothing is saved
+    new_id = cursor.lastrowid</code></pre></div>
+  <table>
+    <tbody>
+      <tr><td>Never</td><td><code>f"… WHERE id = {game_id}"</code> — that's how SQL injection happens</td></tr>
+      <tr><td>Dockerfile needs</td><td><code>apt-get install -y gcc libmariadb-dev</code> before <code>pip install mariadb</code></td></tr>
+      <tr><td>Using PyMySQL instead?</td><td>No apt line; <code>cursorclass=pymysql.cursors.DictCursor</code>; placeholders are <code>%s</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="errors">
+  <h2>Common errors</h2>
+  <table>
+    <thead><tr><th>You see</th><th>Usually means</th></tr></thead>
+    <tbody>
+      <tr><td><code>TemplateNotFound</code></td><td>Folder isn't named <code>templates</code>, or the file name is misspelt.</td></tr>
+      <tr><td>Page has no styling</td><td>CSS isn't in <code>static/</code> or <code>filename=</code> is wrong. F12 → Network → look for 404.</td></tr>
+      <tr><td><code>404 Not Found</code></td><td>No route matches the URL — or your code called <code>abort(404)</code>.</td></tr>
+      <tr><td><code>405 Method Not Allowed</code></td><td>Form POSTs to a route without <code>methods=["GET", "POST"]</code>.</td></tr>
+      <tr><td><code>BuildError</code> from <code>url_for</code></td><td>The function name is misspelt, or a required value (like <code>game_id</code>) is missing.</td></tr>
+      <tr><td>Browser can't connect to the container</td><td>Missing <code>FLASK_RUN_HOST=0.0.0.0</code>, or wrong port mapping.</td></tr>
+      <tr><td><code>port is already allocated</code></td><td>Something else is on that port — stop old containers or change the host port.</td></tr>
+      <tr><td>Edits don't appear</td><td>Started without <code>--watch</code>; or the Dockerfile changed and needs <code>--build</code>; or the browser cached CSS (<kbd>Ctrl</kbd>+<kbd>F5</kbd>).</td></tr>
+      <tr><td><code>mariadb_config not found</code> during build</td><td>The Dockerfile is missing the <code>apt-get install … libmariadb-dev</code> line.</td></tr>
+      <tr><td><code>Can't connect to server on 'db'</code></td><td>db container stopped or not healthy yet — check <code>docker compose ps</code>.</td></tr>
+      <tr><td><code>Access denied for user</code></td><td>Password doesn't match — or you changed the variables after the first run (reset with <code>down -v</code>).</td></tr>
+      <tr><td>Saved row disappears</td><td>Missing <code>conn.commit()</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<p class="cite">Sources: <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask Quickstart</a> · <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja templates</a> · <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart</a> · <a href="https://mariadb.com/docs/connectors/mariadb-connector-python/usage">MariaDB Connector/Python</a> · <a href="https://hub.docker.com/_/mariadb">mariadb image</a></p>
+<nav class="next"><a href="../index.html">← Course overview</a><a href="glossary.html">Glossary →</a></nav>
+</div>
+</main>
+<script src="../assets/course.js"></script>
+</body>
+</html>

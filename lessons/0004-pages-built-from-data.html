@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 4 · Pages built from data</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 4 of 8</p>
+      <h1>Pages built from data</h1>
+      <p>A back end earns its keep when the page comes from data, not hand-typed HTML. Today Python holds a list of games and Jinja turns it into a page.</p>
+      <p class="win"><strong>Your win today:</strong> a Games page with one card per game, built by a loop — add a game to the list and a new card appears.</p>
+    </div>
+    <svg viewBox="0 0 520 270" role="img" aria-label="Diagram: a Python list of game dictionaries in app.py is passed through render_template into games.html, where a for loop makes one card per game.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+      <rect x="10" y="26" width="178" height="218" rx="12" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".6"/>
+      <text x="26" y="52" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="13">app.py</text>
+      <text x="26" y="78" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">games = [</text>
+      <text x="38" y="102" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{"title": "Minecraft"…},</text>
+      <text x="38" y="124" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{"title": "Among Us"…},</text>
+      <text x="38" y="146" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{"title": "Rocket…"},</text>
+      <text x="26" y="168" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">]</text>
+      <text x="26" y="206" fill="#ffb3c8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">render_template(</text>
+      <text x="38" y="224" fill="#ffb3c8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">"games.html", games=games)</text>
+      <path d="M192 135H244" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <rect x="250" y="26" width="260" height="218" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="266" y="52" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="13">games.html</text>
+      <text x="266" y="74" fill="#ffd0dd" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{% for game in games %}</text>
+      <g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12.5" font-weight="700">
+        <rect x="266" y="88" width="108" height="64" rx="8" fill="#fbf8ff"/><text x="276" y="112" fill="#1b1530">Minecraft</text><rect x="276" y="124" width="58" height="14" rx="7" fill="#b8f25c"/>
+        <rect x="386" y="88" width="108" height="64" rx="8" fill="#fbf8ff"/><text x="396" y="112" fill="#1b1530">Among Us</text>
+        <rect x="266" y="162" width="108" height="64" rx="8" fill="#fbf8ff"/><text x="276" y="186" fill="#1b1530">Rocket League</text>
+        <rect x="386" y="162" width="108" height="64" rx="8" fill="#fbf8ff" fill-opacity=".35" stroke="#fbf8ff" stroke-dasharray="4 4"/><text x="440" y="200" text-anchor="middle" fill="#fff" font-weight="400">…one per game</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 40 minutes</span><span>Needs: your Lesson 3 project, running with watch</span><span>Builds on: <a href="0003-one-layout-for-every-page.html">Lesson 3</a></span></p>
+
+  <section id="ideas">
+    <h2>Three ideas you need today</h2>
+
+    <h3>1 · <code>render_template</code> can pass data in</h3>
+    <p>Any extra arguments become variables inside the template: <code>render_template("games.html", games=games)</code> means “inside the template, <code>games</code> is this Python list.” The name on the left is what the template sees.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates">Flask Quickstart — Rendering Templates</a></p>
+
+    <h3>2 · Jinja has <code>for</code> and <code>if</code></h3>
+    <p>They work like Python's but need an end tag: <code>{% for game in games %} … {% endfor %}</code> and <code>{% if … %} … {% endif %}</code>. A <code>for</code> can have an <code>{% else %}</code> that runs when the list is empty. Inside the loop, <code>{{ game.title }}</code> reads the <code>"title"</code> key of each dictionary.</p>
+
+    <h3>3 · Filters change a value on the way out</h3>
+    <p>A <strong>filter</strong> goes after a pipe: <code>{{ games|length }}</code> prints how many items are in the list. Others include <code>upper</code>, <code>sort</code> and <code>default</code>.</p>
+    <p class="cite">Source: <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja — Template Designer Documentation</a> (sections “Variables”, “Filters” and “For”)</p>
+
+    <div class="note"><strong>Safe by default.</strong> <code>{{ }}</code> <em>escapes</em> what it prints: if a value contains <code>&lt;script&gt;</code>, it is shown as text, not run. That matters in Lesson 5, when visitors start typing data into your site. (<a href="https://flask.palletsprojects.com/en/stable/quickstart/#html-escaping">Flask — HTML Escaping</a>)</div>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <ol class="steps">
+      <li><strong>Add the data and the route</strong>
+        A <strong>list of dictionaries</strong> is the same shape a database will give you in Lesson 7 — one dictionary per row, one key per column.
+        <div class="code"><span class="file">app.py</span><pre><code>from flask import Flask, render_template
+
+app = Flask(__name__)
+
+games = [
+    {"title": "Minecraft", "genre": "Sandbox", "players": 8, "favourite": True},
+    {"title": "Rocket League", "genre": "Sports", "players": 4, "favourite": False},
+    {"title": "Among Us", "genre": "Party", "players": 10, "favourite": False},
+    {"title": "Stardew Valley", "genre": "Farming", "players": 4, "favourite": True},
+]
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/games")
+def games_page():
+    return render_template("games.html", games=games)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")</code></pre></div>
+        The function is called <code>games_page</code> so it doesn't clash with the <code>games</code> list.
+      </li>
+      <li><strong>Loop over it in a template</strong>
+        Create <code>templates/games.html</code>:
+        <div class="code"><span class="file">templates/games.html</span><pre><code>{% extends "base.html" %}
+
+{% block title %}Games{% endblock %}
+
+{% block content %}
+  &lt;h1&gt;Our games&lt;/h1&gt;
+  &lt;p&gt;We play {{ games|length }} games at club.&lt;/p&gt;
+
+  &lt;ul class="games"&gt;
+    {% for game in games %}
+      &lt;li&gt;
+        &lt;h2&gt;{{ game.title }}&lt;/h2&gt;
+        &lt;p&gt;{{ game.genre }} · up to {{ game.players }} players&lt;/p&gt;
+        {% if game.favourite %}
+          &lt;span class="badge"&gt;Club favourite&lt;/span&gt;
+        {% endif %}
+      &lt;/li&gt;
+    {% else %}
+      &lt;li&gt;No games yet.&lt;/li&gt;
+    {% endfor %}
+  &lt;/ul&gt;
+{% endblock %}</code></pre></div>
+      </li>
+      <li><strong>Add it to the nav</strong>
+        In <code>base.html</code>, add a link between Home and About:
+        <div class="code"><pre><code>&lt;a href="{{ url_for('games_page') }}"&gt;Games&lt;/a&gt;</code></pre></div>
+      </li>
+      <li><strong>Prove it's data-driven</strong>
+        Add a fifth game to the list in <code>app.py</code> — one you play — and save. Refresh: a new card, and the count says 5, without touching any HTML.
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> <code style="background:rgba(255,255,255,.12);color:#fff">/games</code> shows one card per game, with a badge only on favourites</label>
+      <label><input type="checkbox" id="c2"> Adding a dictionary to the list adds a card and updates the count</label>
+      <label><input type="checkbox" id="c3"> I emptied the list (<code style="background:rgba(255,255,255,.12);color:#fff">games = []</code>) and saw “No games yet.” — then put it back</label>
+    </div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Misspell <code>{{ game.title }}</code> as <code>{{ game.titel }}</code></td><td>Is there an error? What appears instead? Why is this mistake easy to miss?</td></tr>
+        <tr><td>Remove <code>games=games</code> from <code>render_template</code></td><td>What does the page say, and which part of the template is running?</td></tr>
+        <tr><td>Delete <code>{% endfor %}</code></td><td>What's the error, and does it tell you the right line?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: sort and spotlight</h2>
+    <p>Show the games in alphabetical order without changing the Python list: use the <code>sort</code> filter with <code>attribute='title'</code> in the <code>for</code> line. Then add a second badge, “Big group”, only for games with 8 or more players.</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja — Template Designer Documentation</a>. Read “Variables”, “Filters”, the “For” and “If” parts of “List of Control Structures”, and skim the list of built-in filters.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or ask Claude to explain what a template will output for a given list.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0003-one-layout-for-every-page.html">← Lesson 3 · One layout for every page</a>
+    <a href="0005-forms.html">Lesson 5 · Forms: talking back to the server →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'In <code>render_template("team.html", members=people)</code>, what is the variable called inside the template?',
+      options: ['people', 'members', 'team', 'data'], answer: 1,
+      why: 'The name on the left of <code>=</code> is the name the template sees.' },
+    { q: 'What does <code>{{ games|length }}</code> output for a list of 6 games?',
+      options: ['games', '1', '6', 'length'], answer: 2,
+      why: '<code>length</code> is a filter that returns how many items the list has.' },
+    { q: 'You type <code>{{ game.nmae }}</code> by mistake. What happens?',
+      options: ['The page shows an error', 'Jinja corrects the spelling automatically', 'It prints the word nmae', 'It prints nothing at all'], answer: 3,
+      why: 'Jinja treats a missing key as undefined and prints an empty string — no error, so check your spelling.' },
+    { q: 'When does the <code>{% else %}</code> inside a <code>{% for %}</code> loop run?',
+      options: ['When the list is empty', 'After the very last item', 'When an item is missing', 'Before the very first item'], answer: 0,
+      why: 'A for-else in Jinja runs only if the loop had nothing to loop over.' },
+    { q: 'Type the Jinja tag that ends a for loop.',
+      fill: ['{% endfor %}', '{%endfor%}'],
+      why: 'Every <code>{% for %}</code> needs <code>{% endfor %}</code>; every <code>{% if %}</code> needs <code>{% endif %}</code>.' }
+  ]);
+}
+</script>
+</body>
+</html>

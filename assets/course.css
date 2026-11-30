@@ -1,0 +1,139 @@
+/*
+VOICE: calm, clear workbook for 16–18 year olds; confident, never chatty.
+IDEA: a lab worksheet from a well-run engineering course — numbered steps, code you can copy, a checkpoint at the end.
+PICTURE: a request-flow diagram (browser ⇄ Flask ⇄ files) drawn as an SVG at the top of each lesson.
+COLOUR and TYPE: deep sea #0a2540 header band, sky #8fd3ff, signal pink #ff5c8a accent, white page; Hanken Grotesk + JetBrains Mono for code.
+LAYOUT: one readable column (68ch), wide code blocks, sidenote-style asides above 1000px, prints cleanly.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root{
+  color-scheme:light dark;
+  --sea:#0a2540; --sky:#8fd3ff; --pink:#ff5c8a; --pink-ink:light-dark(#c2185b,#ff8fb0);
+  --bg:light-dark(#ffffff,#0c1a2b); --ink:light-dark(#14202e,#e8eef5);
+  --soft:light-dark(#5b6b7c,#9fb0c2); --rule:light-dark(#dfe6ee,#223449);
+  --panel:light-dark(#f3f7fb,#12263b); --code-bg:#0b1d31; --code-ink:#e6f1ff;
+  --ok:light-dark(#0f7a4a,#5fd39a); --bad:light-dark(#b3261e,#ff8a80);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pink-ink);text-underline-offset:3px}
+code,pre,kbd{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.88em}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+
+/* ---------- header band ---------- */
+.hero{background:var(--sea);color:#fff;padding:clamp(28px,5vw,60px) max(5vw,16px) clamp(24px,4vw,44px)}
+.hero-inner{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.crumbs{font-size:14px;color:var(--sky);margin:0 0 10px}
+.crumbs a{color:var(--sky)}
+.hero h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.hero p{margin:0;color:#cfe3f5;max-width:48ch}
+.hero .win{margin-top:18px;padding:12px 14px;border-left:3px solid var(--pink);background:rgba(255,255,255,.06);color:#fff}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero-inner{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- body column ---------- */
+main{max-width:1040px;margin:0 auto;padding:8px max(5vw,16px) 64px}
+.col{max-width:68ch}
+section{padding-top:36px}
+h2{font-size:28px;line-height:1.15;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:24px 0 6px}
+.lead{font-size:19px;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);margin:18px 0 0}
+
+/* aside / sidenotes */
+.note{border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:14px 16px;margin:18px 0;font-size:15.5px}
+.note strong:first-child{display:block;margin-bottom:2px}
+.note.warn{border-color:color-mix(in srgb,var(--pink) 45%,var(--rule))}
+.cite{font-size:13.5px;color:var(--soft)}
+.cite a{color:inherit}
+
+/* ---------- steps ---------- */
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 22px 52px;border-left:2px solid var(--rule);margin-left:16px}
+ol.steps>li:last-child{border-left-color:transparent}
+ol.steps>li::before{content:counter(s);position:absolute;left:-17px;top:-2px;width:32px;height:32px;border-radius:50%;background:var(--sea);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;border:2px solid var(--bg)}
+ol.steps>li>strong:first-child{display:block;font-size:18px;margin-bottom:2px}
+
+/* ---------- code ---------- */
+.code{position:relative;margin:12px 0 16px}
+.code .file{display:inline-block;font:600 13px 'JetBrains Mono',monospace;color:var(--sky);background:var(--code-bg);padding:6px 12px 4px;border-radius:8px 8px 0 0}
+.code pre{margin:0;background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:0 10px 10px 10px;overflow-x:auto;line-height:1.55}
+.code:not(:has(.file)) pre{border-radius:10px}
+.code pre code{background:none;padding:0;font-size:14px;overflow-wrap:normal}
+.copy{position:absolute;right:8px;top:8px;font:600 13px 'Hanken Grotesk',sans-serif;background:#1d3a5a;color:#fff;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+.code:has(.file) .copy{top:36px}
+.copy:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.hl{color:var(--sky)} .hp{color:#ffb3c8} .hc{color:#7f98b3}
+
+/* tabs for OS-specific commands */
+.os{display:flex;gap:6px;margin:8px 0 -4px}
+.os button{font:600 14px 'Hanken Grotesk',sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.os button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+[data-os-only]{display:none}
+[data-os-only].on{display:block}
+
+/* ---------- folder tree ---------- */
+.tree{font:14px/1.8 'JetBrains Mono',monospace;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;white-space:pre;overflow-x:auto}
+.tree b{color:var(--pink-ink);font-weight:600}
+
+details{margin:12px 0}
+details>summary{cursor:pointer;font-weight:600;padding:6px 0;min-height:32px}
+details.note>summary{padding:0}
+/* ---------- tables ---------- */
+table{border-collapse:collapse;width:100%;font-size:15.5px;margin:12px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+
+/* ---------- checkpoint ---------- */
+.check{background:var(--sea);color:#fff;border-radius:14px;padding:20px 22px;margin:20px 0}
+.check h3{margin:0 0 8px;color:var(--sky)}
+.check ul{margin:0;padding-left:20px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--pink);flex:none}
+
+/* ---------- quiz ---------- */
+.quiz{border:1px solid var(--rule);border-radius:14px;padding:6px 20px 18px;margin:16px 0}
+.q{padding:16px 0;border-bottom:1px solid var(--rule)}
+.q:last-of-type{border-bottom:0}
+.q p.prompt{font-weight:600;margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+.opts button{font:15px 'JetBrains Mono',monospace;text-align:left;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opts button:hover{border-color:var(--sky)}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.fill{display:flex;flex-wrap:wrap;gap:8px}
+.fill input{font:16px 'JetBrains Mono',monospace;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;flex:1 1 220px}
+.fill button,.btn{font:600 15px 'Hanken Grotesk',sans-serif;background:var(--sea);color:#fff;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.fb{margin:10px 0 0;font-size:15px;min-height:1.2em}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--bad)}
+.score{font-weight:700;margin-top:12px}
+
+/* ---------- roadmap ---------- */
+.road{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.road li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--rule);border-radius:10px}
+.road .n{font:800 20px 'Hanken Grotesk';color:var(--soft)}
+.road .live .n,.road li.live .n{color:var(--pink-ink)}
+.road .tag{font-size:13px;color:var(--soft);white-space:nowrap}
+.road .stage{font-size:13px;color:var(--soft);display:block}
+
+
+/* ---------- footer nav ---------- */
+.next{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--rule);margin-top:44px;padding-top:20px;font-size:15px}
+
+@media print{
+  .hero{background:none;color:#000;padding:0 0 12px;border-bottom:2px solid #000}
+  .hero p,.crumbs,.crumbs a{color:#333}.hero .win{color:#000;background:none}
+  .copy,.os,.quiz,.next{display:none}
+  [data-os-only]{display:block}
+  .code pre{background:#f4f4f4;color:#000;border:1px solid #ccc}
+  .code .file{background:#e8e8e8;color:#000}
+  .check{background:none;color:#000;border:1px solid #000}.check h3{color:#000}
+  body{font-size:12pt}
+  section{break-inside:avoid-page}
+}
+@media(prefers-reduced-motion:no-preference){.flow-dot{animation:flow 3.2s ease-in-out infinite}}
+@keyframes flow{0%{offset-distance:0%;opacity:0}8%{opacity:1}92%{opacity:1}100%{offset-distance:100%;opacity:0}}

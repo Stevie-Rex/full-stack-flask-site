@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 · Your first Flask page</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 1 of 8</p>
+      <h1>Your first Flask page</h1>
+      <p>Until now your HTML files opened straight from a folder. Today a Python server sends them to the browser instead — the first step to a site with a real back end.</p>
+      <p class="win"><strong>Your win today:</strong> a styled web page, served by Flask, open at <code style="background:rgba(255,255,255,.12);color:#fff">127.0.0.1:5000</code>.</p>
+    </div>
+    <svg viewBox="0 0 520 300" role="img" aria-label="Diagram: the browser asks Flask for a page; Flask runs a route, fills in templates/index.html and sends it back; the browser then asks for /static/style.css, which Flask sends straight from the static folder.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker>
+        <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5c8a"/></marker>
+      </defs>
+      <!-- browser -->
+      <rect x="8" y="58" width="132" height="150" rx="10" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <rect x="8" y="58" width="132" height="24" rx="10" fill="#1d4a78"/>
+      <circle cx="24" cy="70" r="4" fill="#ff5c8a"/><circle cx="37" cy="70" r="4" fill="#8fd3ff"/><circle cx="50" cy="70" r="4" fill="#fff" fill-opacity=".6"/>
+      <text x="74" y="120" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="17">Browser</text>
+      <text x="74" y="142" text-anchor="middle" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">the client</text>
+      <rect x="28" y="160" width="92" height="8" rx="4" fill="#8fd3ff" fill-opacity=".35"/>
+      <rect x="28" y="176" width="64" height="8" rx="4" fill="#8fd3ff" fill-opacity=".2"/>
+      <!-- flask -->
+      <rect x="196" y="48" width="140" height="170" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="266" y="80" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="17">Flask</text>
+      <text x="266" y="100" text-anchor="middle" fill="#ffd0dd" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">app.py</text>
+      <rect x="212" y="116" width="108" height="30" rx="6" fill="#0a2540"/>
+      <text x="266" y="136" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">@app.route("/")</text>
+      <rect x="212" y="156" width="108" height="30" rx="6" fill="#0a2540"/>
+      <text x="266" y="175" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">render_template</text>
+      <text x="266" y="206" text-anchor="middle" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">the server</text>
+      <!-- files -->
+      <rect x="388" y="40" width="124" height="80" rx="10" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <text x="450" y="68" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="12.5">templates/</text>
+      <text x="450" y="92" text-anchor="middle" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">index.html</text>
+      <rect x="388" y="150" width="124" height="80" rx="10" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <text x="450" y="178" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="12.5">static/</text>
+      <text x="450" y="202" text-anchor="middle" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">style.css</text>
+      <!-- arrows -->
+      <path d="M140 96 H192" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="166" y="88" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">GET /</text>
+      <path d="M336 110 C360 100 366 84 384 82" stroke="#8fd3ff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+      <path d="M192 176 H144" stroke="#ff5c8a" stroke-width="2" marker-end="url(#ap)"/>
+      <text x="168" y="168" text-anchor="middle" fill="#ffb3c8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">HTML</text>
+      <path d="M74 208 C80 268 340 272 384 210" stroke="#8fd3ff" stroke-width="2" stroke-dasharray="5 5" fill="none" marker-end="url(#ar)"/>
+      <text x="230" y="284" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">then: GET /static/style.css</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 40 minutes</span><span>Needs: Python 3 and VS Code</span><span>Builds towards: your full-stack project</span></p>
+
+  <section id="why">
+    <h2>Why a server?</h2>
+    <p>When you double-click an <code>.html</code> file, the browser just reads it from your disk. Nothing can change it, store data, or check a login. A <strong>server</strong> is a program that waits for the browser to ask for a page (a <strong>request</strong>) and sends one back (a <strong>response</strong>). Because the server is code, it can make each page different — later, by pulling data out of a MariaDB database.</p>
+    <p><strong>Flask</strong> is a small Python framework for writing that server. By the end of this course your project will be three parts working together: your HTML/CSS front end, a Flask back end, and a MariaDB database, all running in Docker. Today is part one.</p>
+    <p class="cite">Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview">MDN — An overview of HTTP</a></p>
+  </section>
+
+  <section id="ideas">
+    <h2>Three ideas you need today</h2>
+
+    <h3>1 · A route connects a URL to a function</h3>
+    <p>You write a normal Python function, then put <code>@app.route("/")</code> above it. That line is a <strong>decorator</strong>: it tells Flask “when someone visits <code>/</code>, run this function and send back whatever it returns.”</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#a-minimal-application">Flask Quickstart — A Minimal Application</a></p>
+
+    <h3>2 · HTML lives in a folder called <code>templates</code></h3>
+    <p>Instead of returning HTML as a long Python string, you keep it in its own file and call <code>render_template("index.html")</code>. Flask looks for that file in a folder named exactly <code>templates</code>, next to <code>app.py</code>. These files are called <strong>templates</strong> because later you'll put gaps in them that Flask fills with data.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates">Flask Quickstart — Rendering Templates</a></p>
+
+    <h3>3 · CSS, images and JS live in <code>static</code></h3>
+    <p>Files that never change — your stylesheet, pictures, JavaScript — go in a folder named exactly <code>static</code>. Flask serves them at <code>/static/…</code> automatically. In your template, link them with <code>url_for</code> so Flask writes the correct address for you:</p>
+    <div class="code"><pre><code>&lt;link rel="stylesheet" href="<span class="hp">{{ url_for('static', filename='style.css') }}</span>"&gt;</code></pre></div>
+    <p>The <code>{{ … }}</code> is <strong>Jinja</strong>, the template language Flask uses. Flask runs it before sending the page, so the browser only ever sees <code>/static/style.css</code>.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#static-files">Flask Quickstart — Static Files</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <p>This is the folder you are about to make. The names in pink must be spelled exactly like this — Flask looks for them by name.</p>
+    <div class="tree">my-flask-site/
+├── app.py
+├── <b>templates/</b>
+│   └── index.html
+└── <b>static/</b>
+    └── style.css</div>
+
+    <ol class="steps">
+      <li><strong>Make the project and a virtual environment</strong>
+        A <strong>virtual environment</strong> (venv) is a private box of Python packages just for this project, so it doesn't clash with anything else on the computer. Open a terminal in VS Code and run:
+        <div class="os" role="group" aria-label="Choose your operating system"><button type="button" data-os="win" aria-pressed="true">Windows</button><button type="button" data-os="mac" aria-pressed="false">macOS / Linux</button></div>
+        <div class="code" data-os-only="win"><pre><code>mkdir my-flask-site
+cd my-flask-site
+python -m venv .venv
+.venv\Scripts\activate
+pip install flask</code></pre></div>
+        <div class="code" data-os-only="mac"><pre><code>mkdir my-flask-site
+cd my-flask-site
+python3 -m venv .venv
+source .venv/bin/activate
+pip install flask</code></pre></div>
+        You know the venv is on when your prompt starts with <code>(.venv)</code>.
+        <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/installation/">Flask — Installation</a></p>
+      </li>
+      <li><strong>Write the server</strong>
+        Create <code>app.py</code>:
+        <div class="code"><span class="file">app.py</span><pre><code><span class="hl">from</span> flask <span class="hl">import</span> Flask, render_template
+
+app = Flask(__name__)
+
+
+<span class="hp">@app.route("/")</span>
+<span class="hl">def</span> home():
+    <span class="hl">return</span> render_template(<span class="hp">"index.html"</span>)</code></pre></div>
+      </li>
+      <li><strong>Write the page</strong>
+        Make the <code>templates</code> folder, then <code>index.html</code> inside it:
+        <div class="code"><span class="file">templates/index.html</span><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;My Flask Site&lt;/title&gt;
+  &lt;link rel="stylesheet" href="<span class="hp">{{ url_for('static', filename='style.css') }}</span>"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello from Flask!&lt;/h1&gt;
+  &lt;p&gt;This page was sent by my Python server.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+      </li>
+      <li><strong>Write the style</strong>
+        Make the <code>static</code> folder, then <code>style.css</code> inside it:
+        <div class="code"><span class="file">static/style.css</span><pre><code>body {
+  font-family: system-ui, sans-serif;
+  background: #0a2540;
+  color: white;
+  padding: 40px;
+}
+
+h1 {
+  color: #8fd3ff;
+}</code></pre></div>
+      </li>
+      <li><strong>Run it</strong>
+        With the venv still active, in the <code>my-flask-site</code> folder:
+        <div class="code"><pre><code>flask --app app run --debug</code></pre></div>
+        Open <a href="http://127.0.0.1:5000">http://127.0.0.1:5000</a> in your browser. <code>--debug</code> turns on <strong>debug mode</strong>: the server restarts itself when you save a file, and errors are shown in the browser. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the terminal to stop it.
+        <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#debug-mode">Flask Quickstart — Debug Mode</a></p>
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> The terminal says <code style="background:rgba(255,255,255,.12);color:#fff">Running on http://127.0.0.1:5000</code></label>
+      <label><input type="checkbox" id="c2"> The page has a dark blue background and a light blue heading</label>
+      <label><input type="checkbox" id="c3"> I changed the heading text, saved, refreshed — and it changed without restarting Flask</label>
+    </div>
+
+    <div class="note warn"><strong>Page loads but has no styling?</strong> Press F12, open the <em>Network</em> tab and refresh. If <code>style.css</code> shows <strong>404</strong>, the file isn't in <code>static/</code> or its name doesn't match the <code>filename=</code> in your link.</div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <p>Developers learn errors by causing them. For each one: <strong>write down what you think will happen first</strong>, then try it, then undo it.</p>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Rename the <code>templates</code> folder to <code>template</code></td><td>What error does the browser show? Which file can't Flask find?</td></tr>
+        <tr><td>Move <code>style.css</code> into <code>templates/</code></td><td>Does the page still load? What does the Network tab say about the CSS?</td></tr>
+        <tr><td>Visit <code>127.0.0.1:5000/about</code></td><td>What status code do you get, and why?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <p>Answer from memory — don't scroll up. Getting it wrong now is how it sticks.</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: add an About page</h2>
+    <p>Make <code>127.0.0.1:5000/about</code> show a second page using the same stylesheet. You'll need a new route in <code>app.py</code> and a new file in <code>templates/</code>. Then add a link between the two pages using <code>&lt;a href="/about"&gt;</code>.</p>
+    <p>Notice you had to copy the whole <code>&lt;head&gt;</code> into both files? Lesson 3 fixes that.</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask Quickstart</a> (official documentation) — read the sections <em>A Minimal Application</em>, <em>Static Files</em> and <em>Rendering Templates</em>. Everything in this lesson comes from there.</p>
+    <p>Keep the <a href="../reference/flask-cheatsheet.html">Flask cheat sheet</a> open while you work, and check any unfamiliar word in the <a href="../reference/glossary.html">glossary</a>.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — and you can ask Claude to explain any line of code here, or what an error message means. Paste the exact error, not a description of it.</div>
+  </section>
+
+  <nav class="next">
+    <a href="../index.html">← Course overview</a>
+    <a href="0002-flask-in-a-container.html">Lesson 2 · Flask in a container →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'For <code>url_for(\'static\', filename=\'style.css\')</code> to work, where must the CSS file be?',
+      options: ['templates/style.css', 'public/style.css', 'static/style.css', 'css/style.css'], answer: 2,
+      why: 'Flask serves anything in the <code>static</code> folder at <code>/static/…</code>.' },
+    { q: 'What does the line <code>@app.route("/about")</code> do?',
+      options: ['Starts the web server', 'Links URL to function', 'Loads the stylesheet file', 'Creates a template file'], answer: 1,
+      why: 'A route tells Flask which function to run when that URL is requested.' },
+    { q: 'Which Flask function sends back an HTML file from the templates folder?',
+      options: ['render_template()', 'send_html_file()', 'load_template()', 'open_html_page()'], answer: 0,
+      why: '<code>render_template("name.html")</code> finds the file in <code>templates/</code>, runs any Jinja in it, and returns the HTML.' },
+    { q: 'You visit <code>/contact</code> and get <strong>404 Not Found</strong>. What is the most likely cause?',
+      options: ['The CSS file is missing', 'Debug mode is turned off', 'The venv is not active', 'No route matches that URL'], answer: 3,
+      why: 'If no <code>@app.route</code> matches the URL, Flask has nothing to run and answers 404.' },
+    { q: 'Type the exact name of the folder Flask searches when you call <code>render_template</code>.',
+      fill: ['templates', 'templates/'],
+      why: 'It must be <code>templates</code> — plural, lower case, next to <code>app.py</code>.' }
+  ]);
+}
+</script>
+</body>
+</html>

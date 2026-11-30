@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 8 · Saving to the database</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 8 of 8</p>
+      <h1>Saving to the database</h1>
+      <p>The last link: a visitor fills in a form, Flask checks it, and MariaDB stores it for good. After today, Pixel Club is a complete full-stack site.</p>
+      <p class="win"><strong>Your win today:</strong> suggestions saved to MariaDB that are still there after you restart everything.</p>
+    </div>
+    <svg viewBox="0 0 520 260" role="img" aria-label="The full stack: the browser posts the suggest form to Flask, Flask validates it and runs an INSERT with placeholders, commits it to MariaDB, then redirects the browser to the new game's page.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+      <rect x="8" y="70" width="130" height="120" rx="12" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".6"/>
+      <text x="73" y="110" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Browser</text>
+      <rect x="26" y="124" width="94" height="14" rx="4" fill="#fbf8ff"/><rect x="26" y="144" width="94" height="14" rx="4" fill="#fbf8ff"/><rect x="26" y="164" width="50" height="14" rx="4" fill="#5b2bd6"/>
+      <rect x="190" y="40" width="140" height="180" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="260" y="70" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Flask</text>
+      <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#ffd0dd" text-anchor="middle">
+        <text x="260" y="104">1 validate</text><text x="260" y="134">2 INSERT … ?</text><text x="260" y="164">3 commit()</text><text x="260" y="194">4 redirect</text>
+      </g>
+      <rect x="382" y="70" width="130" height="120" rx="12" fill="#12355a" stroke="#8fd3ff"/>
+      <ellipse cx="447" cy="102" rx="24" ry="7" fill="none" stroke="#8fd3ff"/>
+      <path d="M423 102v22c0 4 11 7 24 7s24-3 24-7V102" fill="none" stroke="#8fd3ff"/>
+      <text x="447" y="160" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="15">MariaDB</text>
+      <rect x="400" y="198" width="94" height="40" rx="8" fill="#0a2540" stroke="#b8f25c"/><text x="447" y="223" text-anchor="middle" fill="#b8f25c" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">db-data</text>
+      <path d="M138 112H186" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/><text x="162" y="104" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">POST</text>
+      <path d="M330 140H378" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M186 196H142" stroke="#8fd3ff" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#ar)"/><text x="164" y="214" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">302</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 45 minutes</span><span>Needs: your Lesson 7 project</span><span>Builds on: <a href="0005-forms.html">Lesson 5</a> &amp; <a href="0007-reading-from-the-database.html">Lesson 7</a></span></p>
+
+  <section id="ideas">
+    <h2>Three ideas you need today</h2>
+
+    <h3>1 · Changes aren't saved until you commit</h3>
+    <p>An <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> starts a <strong>transaction</strong>: a set of changes that only become permanent when you call <code>conn.commit()</code>. The connector has autocommit turned off by default, and closing a connection without committing rolls the changes back — they vanish.</p>
+    <p class="cite">Source: <a href="https://mariadb.com/docs/connectors/mariadb-connector-python/api/connection">MariaDB docs — Connection reference (autocommit, commit)</a></p>
+
+    <h3>2 · Data from users always goes in as parameters</h3>
+    <p>Imagine building the SQL with an f-string: <code>f"… VALUES ('{title}', …)"</code>. Now someone suggests the game <em>Assassin's Creed</em>. The apostrophe ends the SQL string early and the query breaks. Worse, someone who understands this can type text that turns into extra SQL commands, and read or delete your data. This attack is called <strong>SQL injection</strong>. Placeholders (<code>?</code>) prevent it completely, because the values never become part of the SQL text.</p>
+    <p class="cite">Source: <a href="https://mariadb.com/docs/connectors/mariadb-connector-python/usage">MariaDB docs — passing parameters</a> · <a href="https://owasp.org/www-community/attacks/SQL_Injection">OWASP — SQL Injection</a></p>
+
+    <h3>3 · <code>lastrowid</code> gives you the new row's id</h3>
+    <p>MariaDB chooses the id (<code>AUTO_INCREMENT</code>). Straight after the <code>INSERT</code>, <code>cursor.lastrowid</code> tells you which id it picked — so you can send the visitor straight to the page for the game they just added.</p>
+    <p class="cite">Source: <a href="https://mariadb.com/docs/connectors/mariadb-connector-python/api/cursor">MariaDB docs — Cursor reference (lastrowid)</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <p>Start with <code>docker compose up --watch</code>. Only <code>app.py</code> changes today.</p>
+    <ol class="steps">
+      <li><strong>Save the suggestion</strong>
+        In <code>suggest()</code>, replace the Lesson 8 comment and the <code>return redirect(…)</code> under it with the <code>with get_connection() as conn:</code> block and new <code>return</code> you can see in the <code>else:</code> branch here. The finished file:
+        <div class="code"><span class="file">app.py</span><pre><code>from flask import Flask, render_template, request, redirect, url_for, abort
+
+from db import get_connection
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/games")
+def games_page():
+    with get_connection() as conn:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT id, title, genre, players, favourite FROM games ORDER BY title")
+        games = cursor.fetchall()
+    return render_template("games.html", games=games)
+
+
+@app.route("/games/&lt;int:game_id&gt;")
+def game_detail(game_id):
+    with get_connection() as conn:
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT id, title, genre, players, favourite FROM games WHERE id = ?", (game_id,))
+        game = cursor.fetchone()
+
+    if game is None:
+        abort(404)
+    return render_template("game.html", game=game)
+
+
+@app.route("/suggest", methods=["GET", "POST"])
+def suggest():
+    error = None
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        genre = request.form.get("genre", "")
+        players = request.form.get("players", type=int)
+
+        if not title:
+            error = "Please enter a game title."
+        elif players is None or players &lt; 1:
+            error = "Players must be a whole number, 1 or more."
+        else:
+            with get_connection() as conn:
+                cursor = conn.cursor()
+                cursor.execute(
+                    "INSERT INTO games (title, genre, players) VALUES (?, ?, ?)",
+                    (title, genre, players),
+                )
+                conn.commit()
+                new_id = cursor.lastrowid
+            return redirect(url_for("game_detail", game_id=new_id))
+
+    return render_template("suggest.html", error=error)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")</code></pre></div>
+        Read it in order: open a connection, run the <code>INSERT</code> with three <code>?</code> placeholders, <strong>commit</strong>, remember the new id, redirect to that game's page.
+      </li>
+      <li><strong>Try it</strong>
+        Suggest a game. You should land on its own page, and it should be on <code>/games</code>.
+      </li>
+      <li><strong>Try a tricky title</strong>
+        Suggest <em>Assassin's Creed</em> — apostrophe included. It saves and displays perfectly, because the value never touches the SQL text.
+      </li>
+      <li><strong>Prove it's permanent</strong>
+        <kbd>Ctrl</kbd>+<kbd>C</kbd>, <code>docker compose down</code>, then <code>docker compose up --watch</code> again. Your suggestions are still there. Compare that with Lesson 5.
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> Submitting the form takes me to the new game's page</label>
+      <label><input type="checkbox" id="c2"> A title with an apostrophe saves and shows correctly</label>
+      <label><input type="checkbox" id="c3"> Suggestions survive <code style="background:rgba(255,255,255,.12);color:#fff">docker compose down</code> and <code style="background:rgba(255,255,255,.12);color:#fff">up</code></label>
+    </div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Comment out <code>conn.commit()</code> and suggest a game</td><td>The redirect goes to a page that says 404. Why does that id not exist?</td></tr>
+        <tr><td>Temporarily swap the <code>execute</code> for the unsafe version below, and suggest <em>Assassin's Creed</em></td><td>What error do you get? Which character caused it? <strong>Put the safe version back straight after.</strong></td></tr>
+        <tr><td>Give a title longer than 100 characters (remove <code>maxlength</code> in F12 first)</td><td>What does MariaDB do? Which line in your code should check this, and how?</td></tr>
+      </tbody>
+    </table>
+    <div class="code"><span class="file">unsafe — for this experiment only</span><pre><code>cursor.execute(
+    f"INSERT INTO games (title, genre, players) VALUES ('{title}', '{genre}', {players})"
+)</code></pre></div>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <p>This quiz mixes in earlier lessons on purpose.</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch → your project</h2>
+    <p><strong>Finish the set:</strong> add a “Mark as favourite” button on the game page — a small form that POSTs to <code>/games/&lt;id&gt;/favourite</code> and runs <code>UPDATE games SET favourite = TRUE WHERE id = ?</code>. Then try a delete button the same way. That's all four of create, read, update and delete (<strong>CRUD</strong>).</p>
+    <p><strong>Make it yours:</strong> your occupational specialism site has exactly this shape. Swap the <code>games</code> table for your own data, change the columns in <code>init.sql</code>, the queries, the form and the templates — the Docker setup, <code>db.py</code> and the patterns stay the same.</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://owasp.org/www-community/attacks/SQL_Injection">OWASP — SQL Injection</a>, the security community's reference page. Then read the <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention Cheat Sheet</a>'s first defence: prepared statements with parameters, which is what you used today.</p>
+    <p>Every command and pattern from the course is on the <a href="../reference/flask-cheatsheet.html">cheat sheet</a>.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or ask Claude to review your own project's queries for anything unsafe.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0007-reading-from-the-database.html">← Lesson 7 · Reading from the database</a>
+    <a href="../index.html">Course overview →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'You run an INSERT but forget <code>conn.commit()</code>. What happens when the connection closes?',
+      options: ['The row is saved anyway', 'Flask commits it for you', 'The change is rolled back', 'MariaDB asks you to confirm'], answer: 2,
+      why: 'Autocommit is off by default, so closing without committing rolls the transaction back.' },
+    { q: 'Why are placeholders safe against SQL injection?',
+      options: ['Values are sent separately from SQL', 'They remove all apostrophes from input', 'MariaDB blocks all the suspicious words', 'Flask encrypts every form value first'], answer: 0,
+      why: 'With placeholders the connector sends the SQL and the values apart, so a value can never be read as SQL.' },
+    { q: 'Lesson 6 recap: which command wipes the database so <code>init.sql</code> runs again?',
+      options: ['docker compose stop db', 'docker compose restart db', 'docker compose up --build', 'docker compose down -v'], answer: 3,
+      why: '<code>-v</code> deletes the named volume, so the next start finds it empty and runs the init scripts.' },
+    { q: 'Lesson 5 recap: after saving, why redirect instead of rendering a page?',
+      options: ['Rendering after POST is impossible', 'Refreshing would save it twice', 'Redirects skip the validation step', 'The database needs GET requests'], answer: 1,
+      why: 'Post/Redirect/Get: a refresh then repeats a harmless GET, not the POST.' },
+    { q: 'Type the cursor attribute that holds the id of the row you just inserted.',
+      fill: ['lastrowid', 'cursor.lastrowid'],
+      why: '<code>cursor.lastrowid</code> holds the <code>AUTO_INCREMENT</code> id from the last INSERT.' }
+  ]);
+}
+</script>
+</body>
+</html>

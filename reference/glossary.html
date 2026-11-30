@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course glossary</title>
+<link rel="stylesheet" href="../assets/course.css">
+<style>
+dl{margin:8px 0}
+dt{font-weight:800;font-size:18px;margin-top:18px}
+dt code{font-size:.9em}
+dd{margin:2px 0 0;color:var(--ink)}
+dd .seen{display:block;font-size:13.5px;color:var(--soft);margin-top:2px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner" style="grid-template-columns:minmax(0,1fr)">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Reference</p>
+      <h1>Glossary</h1>
+      <p>The words this course uses, and exactly what we mean by them. New words are added as each lesson introduces them.</p>
+    </div>
+  </div>
+</header>
+<main>
+<div class="col">
+<dl>
+  <dt>Client</dt>
+  <dd>The program that asks for pages — usually the web browser.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Server</dt>
+  <dd>A program that waits for requests and sends back responses. In this course, the server is your Flask app.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Request / response</dt>
+  <dd>The browser sends a <em>request</em> for a URL (e.g. <code>GET /</code>); the server sends back a <em>response</em> — some HTML, a CSS file, or an error with a status code.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Status code</dt>
+  <dd>A number in every response saying how it went. <code>200</code> = OK, <code>404</code> = not found, <code>500</code> = the server's code crashed.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Front end / back end</dt>
+  <dd>The <em>front end</em> is what runs in the browser (HTML, CSS, JavaScript). The <em>back end</em> runs on the server (Flask, and later the database).<span class="seen">Lesson 1</span></dd>
+
+  <dt>Flask</dt>
+  <dd>A lightweight Python framework for building web servers.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Virtual environment (venv)</dt>
+  <dd>A private folder of Python packages for one project, so projects don't clash. Turn it on with <code>activate</code> before running Flask.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Route</dt>
+  <dd>A link between a URL and a Python function. When the URL is requested, Flask runs the function and sends back what it returns.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Decorator</dt>
+  <dd>A line starting with <code>@</code> placed above a function to give it extra behaviour. <code>@app.route("/")</code> is a decorator.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Template</dt>
+  <dd>An HTML file in the <code>templates</code> folder that Flask can fill in with data before sending it.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Jinja</dt>
+  <dd>The template language Flask uses. <code>{{ … }}</code> outputs a value; <code>{% … %}</code> runs logic such as loops.<span class="seen">Lesson 1</span></dd>
+
+  <dt><code>render_template()</code></dt>
+  <dd>The Flask function that loads a template, runs its Jinja, and returns the finished HTML.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Static file</dt>
+  <dd>A file sent exactly as it is, never changed by the server — CSS, images, JavaScript. Kept in the <code>static</code> folder.<span class="seen">Lesson 1</span></dd>
+
+  <dt><code>url_for()</code></dt>
+  <dd>A Flask function that builds the correct URL for you. <code>url_for('static', filename='style.css')</code> gives <code>/static/style.css</code>.<span class="seen">Lesson 1</span></dd>
+
+  <dt>Debug mode</dt>
+  <dd>Started with <code>--debug</code>. Restarts the server when you save, and shows errors in the browser. For development only — never on a live site.<span class="seen">Lesson 1</span></dd>
+
+  <dt>localhost / 127.0.0.1</dt>
+  <dd>The address that means “this computer”. <code>:5000</code> is the <em>port</em> — which program on the computer to talk to.<span class="seen">Lesson 1</span></dd>
+  <dt>Docker</dt>
+  <dd>Software that runs apps in containers, so they behave the same on every computer.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Image</dt>
+  <dd>A read-only snapshot of an app and everything it needs, built from a Dockerfile. Like a class.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Container</dt>
+  <dd>A running copy of an image, isolated from the rest of the computer. Like an object made from a class.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Dockerfile</dt>
+  <dd>The recipe for building an image: base image, packages to install, files to copy, command to run.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Port mapping</dt>
+  <dd>Forwarding a port on your computer to a port in a container, written <code>host:container</code>, e.g. <code>5000:5000</code>.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Docker Compose</dt>
+  <dd>A tool that starts several containers from one <code>compose.yaml</code> file.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Service</dt>
+  <dd>One container definition in <code>compose.yaml</code> (e.g. <code>web</code>, <code>db</code>). Its name is also its hostname on the Compose network.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Compose watch</dt>
+  <dd><code>docker compose up --watch</code>: copies your saved edits into the running container.<span class="seen">Lesson 2</span></dd>
+
+  <dt>Base template</dt>
+  <dd>A template holding the layout every page shares, with empty blocks for each page to fill.<span class="seen">Lesson 3</span></dd>
+
+  <dt>Block</dt>
+  <dd>A named gap in a template: <code>{% block content %}{% endblock %}</code>. Child templates fill it.<span class="seen">Lesson 3</span></dd>
+
+  <dt>Template inheritance</dt>
+  <dd>A child template starts with <code>{% extends "base.html" %}</code> and supplies only its blocks.<span class="seen">Lesson 3</span></dd>
+
+  <dt>Endpoint</dt>
+  <dd>The name Flask gives a route — by default its function name. <code>url_for</code> takes an endpoint.<span class="seen">Lesson 3</span></dd>
+
+  <dt>Filter</dt>
+  <dd>Changes a value in a template, written after a pipe: <code>{{ games|length }}</code>.<span class="seen">Lesson 4</span></dd>
+
+  <dt>Escaping</dt>
+  <dd>Turning characters like <code>&lt;</code> into safe text so user input can't add HTML or scripts. <code>{{ }}</code> does this automatically.<span class="seen">Lesson 4</span></dd>
+
+  <dt>GET / POST</dt>
+  <dd>HTTP methods. GET asks for a page (links, typed URLs); POST sends data (forms with <code>method="post"</code>).<span class="seen">Lesson 5</span></dd>
+
+  <dt>Validation</dt>
+  <dd>Checking input on the server before using it. Browser checks can be bypassed, so they don't count.<span class="seen">Lesson 5</span></dd>
+
+  <dt>Post/Redirect/Get</dt>
+  <dd>After a successful POST, redirect to a page so refreshing doesn't resubmit the form.<span class="seen">Lesson 5</span></dd>
+
+  <dt>MariaDB</dt>
+  <dd>An open-source relational database server, made by the original developers of MySQL.<span class="seen">Lesson 6</span></dd>
+
+  <dt>Environment variable</dt>
+  <dd>A named setting given to a program from outside its code, e.g. <code>DB_PASSWORD</code>. Read in Python with <code>os.environ</code>.<span class="seen">Lesson 6</span></dd>
+
+  <dt>Volume</dt>
+  <dd>Storage that lives outside a container, so data survives when the container is removed.<span class="seen">Lesson 6</span></dd>
+
+  <dt>Healthcheck</dt>
+  <dd>A command Docker runs to test whether a container is actually ready.<span class="seen">Lesson 6</span></dd>
+
+  <dt>Connector</dt>
+  <dd>A library that lets a program talk to a database. Here: MariaDB Connector/Python (<code>import mariadb</code>).<span class="seen">Lesson 7</span></dd>
+
+  <dt>Cursor</dt>
+  <dd>The object that runs SQL and holds the results: <code>execute()</code>, then <code>fetchone()</code> / <code>fetchall()</code>.<span class="seen">Lesson 7</span></dd>
+
+  <dt>Parameter / placeholder</dt>
+  <dd>A <code>?</code> in SQL whose value is sent separately: <code>execute("… WHERE id = ?", (5,))</code>.<span class="seen">Lesson 7</span></dd>
+
+  <dt>Transaction / commit</dt>
+  <dd>Changes are grouped in a transaction and only become permanent on <code>conn.commit()</code>.<span class="seen">Lesson 8</span></dd>
+
+  <dt>SQL injection</dt>
+  <dd>An attack where input is pasted into SQL and changes what it does. Prevented by placeholders.<span class="seen">Lesson 8</span></dd>
+
+  <dt>CRUD</dt>
+  <dd>Create, Read, Update, Delete — the four things most database-backed sites do.<span class="seen">Lesson 8</span></dd>
+</dl>
+<p class="cite">Definitions checked against the <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask Quickstart</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview">MDN — HTTP</a>, the <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart</a> and the <a href="https://mariadb.com/docs/connectors/mariadb-connector-python/usage">MariaDB Connector/Python docs</a>.</p>
+<nav class="next"><a href="flask-cheatsheet.html">← Cheat sheet</a><a href="../index.html">Course overview →</a></nav>
+</div>
+</main>
+<script src="../assets/course.js"></script>
+</body>
+</html>

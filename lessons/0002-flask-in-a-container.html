@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 2 · Flask in a container</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 2 of 8</p>
+      <h1>Flask in a container</h1>
+      <p>Your site runs on your computer — but will it run on the examiner's? Docker packs your app and everything it needs into one box that runs the same everywhere.</p>
+      <p class="win"><strong>Your win today:</strong> your Lesson 1 page, running inside a Docker container, updating live as you edit.</p>
+    </div>
+    <svg viewBox="0 0 520 290" role="img" aria-label="Diagram: your computer contains a Docker container. Inside the container are Python, Flask and your code. The browser reaches it through port 5000 on your computer, which Docker forwards to port 5000 inside the container.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+      <rect x="150" y="14" width="362" height="262" rx="14" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <text x="168" y="40" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="600" font-size="14">Your computer (the host)</text>
+      <rect x="240" y="62" width="250" height="190" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="258" y="88" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Container</text>
+      <text x="258" y="106" fill="#ffd0dd" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">built from your image</text>
+      <rect x="258" y="120" width="214" height="30" rx="6" fill="#0a2540"/><text x="365" y="140" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">python:3.13-slim</text>
+      <rect x="258" y="158" width="214" height="30" rx="6" fill="#0a2540"/><text x="365" y="178" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">Flask (pip install)</text>
+      <rect x="258" y="196" width="214" height="30" rx="6" fill="#0a2540"/><text x="365" y="216" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">app.py · templates · static</text>
+      <rect x="8" y="104" width="108" height="76" rx="10" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".5"/>
+      <text x="62" y="140" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Browser</text>
+      <text x="62" y="160" text-anchor="middle" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10.5">localhost:5000</text>
+      <circle cx="196" cy="142" r="16" fill="#0a2540" stroke="#8fd3ff"/><text x="196" y="146" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5">5000</text>
+      <circle cx="240" cy="142" r="16" fill="#0a2540" stroke="#ff5c8a"/><text x="240" y="146" text-anchor="middle" fill="#ffb3c8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5">5000</text>
+      <path d="M116 142H176" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <path d="M212 142H222" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="218" y="196" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">-p 5000:5000</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 45 minutes</span><span>Needs: your Lesson 1 project, Docker Desktop running</span><span>Builds on: <a href="0001-your-first-flask-page.html">Lesson 1</a></span></p>
+
+  <section id="why">
+    <h2>Why Docker?</h2>
+    <p>In Lesson 1 you needed the right Python, a venv and <code>pip install flask</code> before anything worked. Your final project also needs a MariaDB database server. Asking everyone who runs your project to install all that, at the right versions, is how “it works on my machine” happens.</p>
+    <p><strong>Docker</strong> solves this by running your app in a <strong>container</strong>: an isolated box with its own copy of Python, its own packages and your code. Anyone with Docker can run it with one command. In Lesson 6 you'll add a second container for MariaDB, and the two will talk to each other.</p>
+    <p class="cite">Read more: <a href="https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/">Docker docs — What is a container?</a></p>
+  </section>
+
+  <section id="ideas">
+    <h2>Four ideas you need today</h2>
+
+    <h3>1 · An image is a class, a container is an object</h3>
+    <p>An <strong>image</strong> is a saved, read-only snapshot of everything your app needs. A <strong>container</strong> is a running copy of an image. Like a class and its objects, you can start many containers from one image — and changing a running container never changes the image.</p>
+
+    <h3>2 · A Dockerfile is the recipe for an image</h3>
+    <p>A file called exactly <code>Dockerfile</code> (no extension) lists the steps: start from an official Python image, install your packages, copy your code in, and say what command to run. <code>docker build</code> follows the recipe and makes the image.</p>
+    <p class="cite">Source: <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart — Step 1</a></p>
+
+    <h3>3 · Ports connect the container to your computer</h3>
+    <p>A container is like a separate little computer. Flask inside it listens on port 5000 — of the <em>container</em>. <code>-p 5000:5000</code> means “forward port 5000 on my computer to port 5000 in the container” (always <code>host:container</code>). Flask also has to accept connections from outside its box, which is what <code>FLASK_RUN_HOST=0.0.0.0</code> does.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask Quickstart — Externally Visible Server</a></p>
+
+    <h3>4 · Compose writes the run settings down</h3>
+    <p>Typing long <code>docker run</code> commands gets old fast. <strong>Docker Compose</strong> reads a <code>compose.yaml</code> file that lists your <strong>services</strong> (containers) and their settings, so you just type <code>docker compose up</code>. Its <em>watch</em> feature copies your edits into the running container, so you don't rebuild after every change.</p>
+    <p class="cite">Source: <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart — Steps 2–4</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <p>Open your <code>my-flask-site</code> folder from Lesson 1 in VS Code. Make sure Docker Desktop is running (the whale icon is in your taskbar). You'll add four files:</p>
+    <div class="tree">my-flask-site/
+├── app.py
+├── templates/
+├── static/
+├── <b>requirements.txt</b>     ← new
+├── <b>.dockerignore</b>        ← new
+├── <b>Dockerfile</b>           ← new (no extension!)
+└── <b>compose.yaml</b>         ← new</div>
+
+    <ol class="steps">
+      <li><strong>List your Python packages</strong>
+        The container starts with plain Python, so it needs a list of what to install. One line is enough for now:
+        <div class="code"><span class="file">requirements.txt</span><pre><code>Flask&gt;=3.1,&lt;4</code></pre></div>
+      </li>
+      <li><strong>Tell Docker what to leave out</strong>
+        Your local <code>.venv</code> is for your computer, not the container — copying it in would be slow and could break things.
+        <div class="code"><span class="file">.dockerignore</span><pre><code>.venv/
+__pycache__/
+*.pyc
+db/</code></pre></div>
+        The container is now your isolated environment, so you won't need the venv for this project any more.
+      </li>
+      <li><strong>Write the recipe</strong>
+        <div class="code"><span class="file">Dockerfile</span><pre><code>FROM python:3.13-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+ENV FLASK_APP=app.py
+ENV FLASK_RUN_HOST=0.0.0.0
+EXPOSE 5000
+
+CMD ["flask", "run", "--debug"]</code></pre></div>
+        <table>
+          <tbody>
+            <tr><td><code>FROM</code></td><td>Start from the official Python 3.13 image (a small “slim” version).</td></tr>
+            <tr><td><code>WORKDIR</code></td><td>Work inside <code>/app</code> in the container.</td></tr>
+            <tr><td><code>COPY</code> + <code>RUN</code></td><td>Copy the requirements in first and install them, then copy the rest of your code.</td></tr>
+            <tr><td><code>ENV</code></td><td>Settings the <code>flask</code> command reads: which file is the app, and listen on all addresses.</td></tr>
+            <tr><td><code>CMD</code></td><td>The command that runs when a container starts.</td></tr>
+          </tbody>
+        </table>
+        <p class="cite">Why copy <code>requirements.txt</code> on its own first? Docker reuses each finished step if nothing before it changed, so editing <code>app.py</code> won't reinstall Flask every time.</p>
+      </li>
+      <li><strong>Build the image and run a container</strong>
+        In the VS Code terminal, inside <code>my-flask-site</code> (the full stop means “this folder”):
+        <div class="code"><pre><code>docker build -t my-flask-site .
+docker run --rm -p 5000:5000 my-flask-site</code></pre></div>
+        Open <a href="http://localhost:5000">http://localhost:5000</a>. It's your Lesson 1 page — now served from inside a container. <code>-t</code> names the image; <code>--rm</code> deletes the container when it stops.
+      </li>
+      <li><strong>Spot the problem</strong>
+        Leave it running, change the <code>&lt;h1&gt;</code> text in <code>templates/index.html</code>, save and refresh. <em>Nothing changes.</em> Before reading on, explain why to the person next to you.
+        <div class="note"><strong>Why:</strong> the container is running from the image, and the image is a snapshot made when you ran <code>docker build</code>. Your edit is on your computer, not in the snapshot. Press <kbd>Ctrl</kbd>+<kbd>C</kbd> to stop the container.</div>
+      </li>
+      <li><strong>Write down the run settings with Compose</strong>
+        <div class="code"><span class="file">compose.yaml</span><pre><code>services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+        - action: rebuild
+          path: requirements.txt</code></pre></div>
+        Indentation matters in YAML: use two spaces, never tabs. <code>web</code> is the name of this service. The <code>watch</code> rules say: copy any edit in this folder into <code>/app</code> in the container, and rebuild the image if <code>requirements.txt</code> changes.
+      </li>
+      <li><strong>Run it with watch on</strong>
+        <div class="code"><pre><code>docker compose up --watch</code></pre></div>
+        Refresh <a href="http://localhost:5000">localhost:5000</a>, then edit your heading again and save. This time the change appears — watch copied the file in, and Flask's debug mode reloaded it.
+      </li>
+      <li><strong>Shut it down properly</strong>
+        Press <kbd>Ctrl</kbd>+<kbd>C</kbd>, then:
+        <div class="code"><pre><code>docker compose down</code></pre></div>
+        This removes the containers Compose made. Your image and your code are still there for next time.
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> <code style="background:rgba(255,255,255,.12);color:#fff">docker build</code> finished, and I can see <em>my-flask-site</em> in the Images tab of Docker Desktop</label>
+      <label><input type="checkbox" id="c2"> I can explain why editing the file didn't change the page when I used <code style="background:rgba(255,255,255,.12);color:#fff">docker run</code></label>
+      <label><input type="checkbox" id="c3"> With <code style="background:rgba(255,255,255,.12);color:#fff">docker compose up --watch</code>, a saved edit appears after a refresh</label>
+    </div>
+
+    <div class="note warn"><strong>“Port is already allocated”?</strong> Something else is using port 5000 — often your Lesson 1 Flask, or an old container. Stop it, or check Docker Desktop's Containers tab and stop anything still running.</div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <p>Predict first, then try, then undo. After changing the Dockerfile or <code>compose.yaml</code>, restart with <code>docker compose up --build --watch</code> so the image is rebuilt.</p>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Delete the <code>ENV FLASK_RUN_HOST=0.0.0.0</code> line</td><td>The terminal says Flask is running — so why can't the browser reach it?</td></tr>
+        <tr><td>Change the port line to <code>"8080:5000"</code></td><td>Which address works now: <code>localhost:5000</code> or <code>localhost:8080</code>? Which number belongs to which side?</td></tr>
+        <tr><td>Misspell <code>requirements.txt</code> in the Dockerfile's <code>COPY</code> line</td><td>At which step does the build stop, and what does the error say?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <p>From memory. Mistakes now are the useful kind.</p>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: look inside</h2>
+    <p>With the app running, open a second terminal and try <code>docker compose ps</code> (what's running), <code>docker compose logs web</code> (everything Flask printed) and <code>docker compose exec web ls</code> (run a command <em>inside</em> the container). What files are in <code>/app</code>? Is <code>.venv</code> there?</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart</a> (official Docker documentation). It builds a Flask app too — read Steps 1–4 and compare its Dockerfile with yours.</p>
+    <p>New words today are in the <a href="../reference/glossary.html">glossary</a>; Docker commands are on the <a href="../reference/flask-cheatsheet.html">cheat sheet</a>.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or paste the exact error from the terminal into Claude and ask what it means.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0001-your-first-flask-page.html">← Lesson 1 · Your first Flask page</a>
+    <a href="0003-one-layout-for-every-page.html">Lesson 3 · One layout for every page →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'What is the difference between an image and a container?',
+      options: ['A container is a saved recipe', 'An image is a running app', 'A container runs from an image', 'An image runs inside a container'], answer: 2,
+      why: 'The image is the read-only snapshot; a container is a running copy of it — like an object made from a class.' },
+    { q: 'Your compose file says <code>"8000:5000"</code>. Which address do you open in the browser?',
+      options: ['localhost:8000', 'localhost:5000', 'localhost:3306', 'localhost:80'], answer: 0,
+      why: 'Ports are always <code>host:container</code>. Your computer listens on 8000 and forwards to Flask on 5000 inside the container.' },
+    { q: 'You edit <code>app.py</code> while a container started by plain <code>docker run</code> is running. What happens?',
+      options: ['Flask reloads the change', 'The image updates itself', 'Docker rebuilds the image', 'The page stays unchanged'], answer: 3,
+      why: 'The container runs from the image snapshot. Your edit is on your computer only — rebuild, or use Compose watch to sync it in.' },
+    { q: 'Why does the Dockerfile set <code>FLASK_RUN_HOST=0.0.0.0</code>?',
+      options: ['To turn debug mode on', 'To accept connections from outside', 'To choose port number 5000', 'To find the app.py file'], answer: 1,
+      why: 'By default Flask only accepts connections from inside its own container. 0.0.0.0 lets the forwarded port reach it.' },
+    { q: 'Type the command that starts your Compose services <em>and</em> syncs your edits into the container.',
+      fill: ['docker compose up --watch', 'docker compose watch'],
+      why: '<code>docker compose up --watch</code> starts everything in <code>compose.yaml</code> and applies the <code>develop.watch</code> rules.' }
+  ]);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 3 · One layout for every page</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 3 of 8</p>
+      <h1>One layout for every page</h1>
+      <p>Real sites have a header, navigation and footer on every page. Copying them into every file means one change becomes ten. Jinja lets you write the layout once.</p>
+      <p class="win"><strong>Your win today:</strong> a two-page Pixel Club site where both pages share one layout and the nav works.</p>
+    </div>
+    <svg viewBox="0 0 520 280" role="img" aria-label="Diagram: base.html holds the header, nav and footer with an empty content block. index.html and about.html each extend base.html and fill in only the content block.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+      <rect x="14" y="20" width="200" height="240" rx="12" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".6"/>
+      <text x="30" y="46" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="13">base.html</text>
+      <rect x="30" y="60" width="168" height="34" rx="6" fill="#0a2540"/><text x="114" y="82" text-anchor="middle" fill="#8fd3ff" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12.5">header + nav</text>
+      <rect x="30" y="104" width="168" height="100" rx="6" fill="none" stroke="#ff5c8a" stroke-dasharray="5 4"/>
+      <text x="114" y="150" text-anchor="middle" fill="#ffb3c8" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">{% block content %}</text>
+      <text x="114" y="168" text-anchor="middle" fill="#ffb3c8" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="11.5">empty — filled by each page</text>
+      <rect x="30" y="214" width="168" height="30" rx="6" fill="#0a2540"/><text x="114" y="234" text-anchor="middle" fill="#8fd3ff" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12.5">footer</text>
+      <rect x="306" y="34" width="200" height="94" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="322" y="60" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="13">index.html</text>
+      <text x="322" y="84" fill="#ffd0dd" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{% extends "base.html" %}</text>
+      <text x="322" y="106" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">just the welcome text</text>
+      <rect x="306" y="152" width="200" height="94" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="322" y="178" fill="#fff" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600" font-size="13">about.html</text>
+      <text x="322" y="202" fill="#ffd0dd" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11">{% extends "base.html" %}</text>
+      <text x="322" y="224" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">just the about text</text>
+      <path d="M302 82C260 86 250 140 204 150" stroke="#8fd3ff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+      <path d="M302 198C260 194 250 166 204 158" stroke="#8fd3ff" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 40 minutes</span><span>Needs: your Lesson 2 project</span><span>Builds on: <a href="0002-flask-in-a-container.html">Lesson 2</a></span></p>
+
+  <section id="why">
+    <h2>Meet Pixel Club</h2>
+    <p>From today, the lessons build one example site: <strong>Pixel Club</strong>, the college games society. By Lesson 8 it will list games from a MariaDB database and let visitors suggest new ones. Your own project will have different content, but exactly the same structure — so everything here transfers.</p>
+  </section>
+
+  <section id="ideas">
+    <h2>Three ideas you need today</h2>
+
+    <h3>1 · A base template has gaps called blocks</h3>
+    <p><code>base.html</code> holds the HTML every page shares. Where each page's own content goes, you leave a named gap: <code>{% block content %}{% endblock %}</code>. <code>{% … %}</code> is Jinja for “do something” (compare <code>{{ … }}</code>, which means “output something”).</p>
+
+    <h3>2 · Child templates extend the base and fill the blocks</h3>
+    <p>A page starts with <code>{% extends "base.html" %}</code> and then only contains <code>{% block … %}</code> sections. Flask takes the base, drops each block in, and sends one complete page. Anything in a child template <em>outside</em> a block is ignored.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/patterns/templateinheritance/">Flask docs — Template Inheritance</a></p>
+
+    <h3>3 · <code>url_for</code> links to pages by function name</h3>
+    <p>You used <code>url_for('static', …)</code> for CSS. It also builds links to your own pages — but you give it the <em>function</em> name, not the URL: <code>url_for('about')</code> becomes <code>/about</code>. If you later change a route's URL, every link updates itself.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#url-building">Flask Quickstart — URL Building</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <p>Start your project with <code>docker compose up --watch</code> and keep it running — every save will show up on refresh.</p>
+    <div class="tree">my-flask-site/
+├── app.py                ← two routes
+├── templates/
+│   ├── <b>base.html</b>         ← new: the shared layout
+│   ├── index.html        ← replaced
+│   └── <b>about.html</b>        ← new
+├── static/
+│   └── style.css         ← replaced
+└── (Docker files from Lesson 2 — unchanged)</div>
+
+    <ol class="steps">
+      <li><strong>Swap in the Pixel Club styles</strong>
+        CSS isn't today's focus, so copy this in to replace <code>static/style.css</code>.
+        <details><summary>Show <code>style.css</code></summary>
+        <div class="code"><span class="file">static/style.css</span><pre><code>:root {
+  --ink: #1b1530;
+  --paper: #fbf8ff;
+  --purple: #5b2bd6;
+  --lime: #b8f25c;
+  --soft: #6d6587;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 5vw;
+  background: var(--ink);
+}
+
+.logo {
+  color: var(--lime);
+  font-weight: 800;
+  font-size: 1.4rem;
+  text-decoration: none;
+}
+
+nav a {
+  color: white;
+  margin-left: 18px;
+  text-decoration: none;
+}
+
+nav a:hover { text-decoration: underline; }
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 5vw 48px;
+}
+
+h1 { color: var(--purple); }
+
+.games {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.games li {
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.games h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.games a { color: var(--ink); }
+
+.badge {
+  display: inline-block;
+  background: var(--lime);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+form {
+  display: grid;
+  gap: 14px;
+  max-width: 420px;
+}
+
+label { font-weight: 700; display: grid; gap: 4px; }
+
+input, select, button {
+  font: inherit;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+}
+
+button {
+  background: var(--purple);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.error {
+  background: #ffe1e6;
+  border-left: 4px solid #c2185b;
+  padding: 10px 14px;
+}
+
+footer {
+  text-align: center;
+  color: var(--soft);
+  padding: 24px;
+}</code></pre></div>
+        </details>
+      </li>
+      <li><strong>Write the shared layout</strong>
+        Create <code>templates/base.html</code>. Spot the two blocks — one for the page title in the browser tab, one for the content.
+        <div class="code"><span class="file">templates/base.html</span><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;{% block title %}Home{% endblock %} · Pixel Club&lt;/title&gt;
+  &lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;a class="logo" href="{{ url_for('home') }}"&gt;Pixel Club&lt;/a&gt;
+    &lt;nav&gt;
+      &lt;a href="{{ url_for('home') }}"&gt;Home&lt;/a&gt;
+      &lt;a href="{{ url_for('about') }}"&gt;About&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+  &lt;main&gt;
+    {% block content %}{% endblock %}
+  &lt;/main&gt;
+  &lt;footer&gt;Pixel Club · the college games society&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+        The text inside a block in the base (like <code>Home</code>) is the default if a page doesn't fill it.
+      </li>
+      <li><strong>Make the home page a child</strong>
+        Replace everything in <code>templates/index.html</code> with:
+        <div class="code"><span class="file">templates/index.html</span><pre><code>{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+  &lt;h1&gt;Welcome to Pixel Club&lt;/h1&gt;
+  &lt;p&gt;We meet every Wednesday lunchtime in room C12 to play, talk about and make games.&lt;/p&gt;
+  &lt;p&gt;New members are always welcome — just turn up.&lt;/p&gt;
+{% endblock %}</code></pre></div>
+        Notice there's no <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code> or <code>&lt;link&gt;</code> — the base provides all of it.
+      </li>
+      <li><strong>Add the About page</strong>
+        Create <code>templates/about.html</code>:
+        <div class="code"><span class="file">templates/about.html</span><pre><code>{% extends "base.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block content %}
+  &lt;h1&gt;About us&lt;/h1&gt;
+  &lt;p&gt;Pixel Club was started by students on the Digital course who wanted somewhere to play together.&lt;/p&gt;
+  &lt;p&gt;Anyone at the college can join. Bring a controller if you have one.&lt;/p&gt;
+{% endblock %}</code></pre></div>
+      </li>
+      <li><strong>Add the route</strong>
+        Update <code>app.py</code>. The function names <code>home</code> and <code>about</code> are what <code>url_for</code> uses in the nav.
+        <div class="code"><span class="file">app.py</span><pre><code>from flask import Flask, render_template
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")</code></pre></div>
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> Both <code style="background:rgba(255,255,255,.12);color:#fff">/</code> and <code style="background:rgba(255,255,255,.12);color:#fff">/about</code> show the same header, nav and footer</label>
+      <label><input type="checkbox" id="c2"> The browser tab reads “About · Pixel Club” on the About page</label>
+      <label><input type="checkbox" id="c3"> I changed the footer text <em>once</em>, in base.html, and it changed on both pages</label>
+    </div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>In <code>about.html</code>, add a <code>&lt;p&gt;</code> <em>after</em> <code>{% endblock %}</code></td><td>Does your new paragraph appear? Why not?</td></tr>
+        <tr><td>In <code>base.html</code>, change <code>url_for('about')</code> to <code>url_for('abuot')</code></td><td>What's the error called? Which page breaks — one, or all of them?</td></tr>
+        <tr><td>Delete the <code>{% extends %}</code> line from <code>index.html</code></td><td>What does the home page look like now, and why?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: highlight the current page</h2>
+    <p>Flask makes <code>request.endpoint</code> (the current function's name) available in every template. In <code>base.html</code>, give the nav link for the current page <code>class="active"</code> using <code>{% if request.endpoint == 'about' %}…{% endif %}</code>, then style <code>nav a.active</code> in your CSS.</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://flask.palletsprojects.com/en/stable/patterns/templateinheritance/">Flask docs — Template Inheritance</a>. It's short, and its example is almost the same as yours. For more detail, see <a href="https://jinja.palletsprojects.com/en/stable/templates/#template-inheritance">the Jinja docs on inheritance</a>.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or ask Claude to explain how Jinja decides what goes where.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0002-flask-in-a-container.html">← Lesson 2 · Flask in a container</a>
+    <a href="0004-pages-built-from-data.html">Lesson 4 · Pages built from data →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'Which line must come first in a child template?',
+      options: ['{% block content %}', '{% include "base.html" %}', '{% extends "base.html" %}', '{% import "base.html" %}'], answer: 2,
+      why: '<code>extends</code> tells Jinja to start from the base and fill its blocks with this file\'s blocks.' },
+    { q: 'A route is <code>@app.route("/team")</code> above <code>def club_team():</code>. What do you pass to <code>url_for</code>?',
+      options: ["'club_team'", "'/team'", "'team.html'", "'team'"], answer: 0,
+      why: '<code>url_for</code> takes the function (endpoint) name and works out the URL for you.' },
+    { q: 'In a child template, what happens to HTML written outside any block?',
+      options: ['It goes at the top', 'It is quietly left out', 'It replaces the base page', 'It causes a syntax error'], answer: 1,
+      why: 'A child template only supplies blocks. Anything outside them has nowhere to go, so Jinja drops it.' },
+    { q: 'What is the difference between <code>{{ … }}</code> and <code>{% … %}</code>?',
+      options: ['They mean exactly the same thing', '{{ }} runs logic, {% %} outputs', '{{ }} is used for CSS only', '{{ }} outputs, {% %} runs logic'], answer: 3,
+      why: 'Double braces print a value into the page; brace-percent runs a statement such as block, extends, for or if.' },
+    { q: 'Type the Jinja tag that closes a block.',
+      fill: ['{% endblock %}', '{%endblock%}', '{% endblock content %}'],
+      why: 'Every <code>{% block name %}</code> needs a matching <code>{% endblock %}</code>.' }
+  ]);
+}
+</script>
+</body>
+</html>

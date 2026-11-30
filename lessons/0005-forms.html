@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 5 · Forms</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 5 of 8</p>
+      <h1>Forms: talking back to the server</h1>
+      <p>So far data only flows one way, from server to browser. A form sends data the other way — and your Python code decides what to do with it.</p>
+      <p class="win"><strong>Your win today:</strong> a “Suggest a game” form that checks the input and adds the game to the Games page.</p>
+    </div>
+    <svg viewBox="0 0 520 280" role="img" aria-label="Diagram of the three steps: 1, the browser sends GET /suggest and receives the empty form. 2, the browser sends POST /suggest with the form data; Flask checks it and adds the game. 3, Flask replies with a redirect, so the browser sends GET /games and shows the updated list.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker>
+        <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5c8a"/></marker>
+      </defs>
+      <rect x="8" y="16" width="120" height="250" rx="12" fill="#12355a" stroke="#8fd3ff" stroke-opacity=".6"/>
+      <text x="68" y="44" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Browser</text>
+      <rect x="392" y="16" width="120" height="250" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="452" y="44" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="16">Flask</text>
+      <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">
+        <path d="M128 76H388" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/><text x="258" y="70" text-anchor="middle" fill="#8fd3ff">1 · GET /suggest</text>
+        <path d="M392 100H132" stroke="#ff5c8a" stroke-width="2" marker-end="url(#ap)"/><text x="258" y="94" text-anchor="middle" fill="#ffb3c8" dy="20">empty form</text>
+        <path d="M128 154H388" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/><text x="258" y="148" text-anchor="middle" fill="#8fd3ff">2 · POST /suggest  title=Tetris…</text>
+        <path d="M392 178H132" stroke="#ff5c8a" stroke-width="2" marker-end="url(#ap)"/><text x="258" y="196" text-anchor="middle" fill="#ffb3c8">302 redirect → /games</text>
+        <path d="M128 228H388" stroke="#8fd3ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar)"/><text x="258" y="222" text-anchor="middle" fill="#8fd3ff">3 · GET /games</text>
+      </g>
+      <text x="452" y="164" text-anchor="middle" fill="#ffd0dd" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">check input,</text>
+      <text x="452" y="180" text-anchor="middle" fill="#ffd0dd" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12">add the game</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 45 minutes</span><span>Needs: your Lesson 4 project, running with watch</span><span>Builds on: <a href="0004-pages-built-from-data.html">Lesson 4</a></span></p>
+
+  <section id="ideas">
+    <h2>Four ideas you need today</h2>
+
+    <h3>1 · GET asks, POST sends</h3>
+    <p>Every request has a <strong>method</strong>. Clicking a link or typing a URL sends a <code>GET</code> — “give me this page.” A form with <code>method="post"</code> sends a <code>POST</code> — “here is some data.” A route only accepts GET unless you say otherwise with <code>methods=["GET", "POST"]</code>.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#http-methods">Flask Quickstart — HTTP Methods</a></p>
+
+    <h3>2 · <code>request.form</code> holds what was typed</h3>
+    <p>Each input's <code>name</code> attribute becomes a key: <code>&lt;input name="title"&gt;</code> arrives as <code>request.form.get("title")</code>. Everything arrives as text — <code>request.form.get("players", type=int)</code> converts it, giving <code>None</code> if it isn't a whole number.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#the-request-object">Flask Quickstart — The Request Object</a></p>
+
+    <h3>3 · Never trust the browser — check on the server</h3>
+    <p>HTML attributes like <code>required</code> are easy to bypass, so the server must check every value itself (this is <strong>validation</strong>). If something's wrong, show the form again with a message.</p>
+
+    <h3>4 · After a successful POST, redirect</h3>
+    <p>If you answer a POST with a page, pressing refresh sends the POST again — and adds the game twice. Instead, reply with <code>redirect(url_for("games_page"))</code>: the browser then does a fresh GET. This is called <strong>Post/Redirect/Get</strong>.</p>
+    <p class="cite">Source: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#redirects-and-errors">Flask Quickstart — Redirects and Errors</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <ol class="steps">
+      <li><strong>Write the form</strong>
+        Create <code>templates/suggest.html</code>. Look for the <code>name</code> on each input and the <code>{% if error %}</code> message.
+        <div class="code"><span class="file">templates/suggest.html</span><pre><code>{% extends "base.html" %}
+
+{% block title %}Suggest a game{% endblock %}
+
+{% block content %}
+  &lt;h1&gt;Suggest a game&lt;/h1&gt;
+
+  {% if error %}
+    &lt;p class="error"&gt;{{ error }}&lt;/p&gt;
+  {% endif %}
+
+  &lt;form method="post" action="{{ url_for('suggest') }}"&gt;
+    &lt;label&gt;Game title
+      &lt;input name="title" maxlength="100"&gt;
+    &lt;/label&gt;
+    &lt;label&gt;Genre
+      &lt;select name="genre"&gt;
+        &lt;option&gt;Action&lt;/option&gt;
+        &lt;option&gt;Party&lt;/option&gt;
+        &lt;option&gt;Puzzle&lt;/option&gt;
+        &lt;option&gt;Sandbox&lt;/option&gt;
+        &lt;option&gt;Sports&lt;/option&gt;
+        &lt;option&gt;Strategy&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/label&gt;
+    &lt;label&gt;Maximum players
+      &lt;input name="players" type="number" min="1" max="100" value="2"&gt;
+    &lt;/label&gt;
+    &lt;button type="submit"&gt;Send suggestion&lt;/button&gt;
+  &lt;/form&gt;
+{% endblock %}</code></pre></div>
+      </li>
+      <li><strong>Handle both methods in one route</strong>
+        Add <code>request</code>, <code>redirect</code> and <code>url_for</code> to the import at the top of <code>app.py</code>, then add the <code>suggest</code> route. Your whole file should now look like this:
+        <div class="code"><span class="file">app.py</span><pre><code>from flask import Flask, render_template, request, redirect, url_for
+
+app = Flask(__name__)
+
+games = [
+    {"title": "Minecraft", "genre": "Sandbox", "players": 8, "favourite": True},
+    {"title": "Rocket League", "genre": "Sports", "players": 4, "favourite": False},
+    {"title": "Among Us", "genre": "Party", "players": 10, "favourite": False},
+    {"title": "Stardew Valley", "genre": "Farming", "players": 4, "favourite": True},
+]
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/games")
+def games_page():
+    return render_template("games.html", games=games)
+
+
+@app.route("/suggest", methods=["GET", "POST"])
+def suggest():
+    error = None
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        genre = request.form.get("genre", "")
+        players = request.form.get("players", type=int)
+
+        if not title:
+            error = "Please enter a game title."
+        elif players is None or players &lt; 1:
+            error = "Players must be a whole number, 1 or more."
+        else:
+            games.append({"title": title, "genre": genre, "players": players, "favourite": False})
+            return redirect(url_for("games_page"))
+
+    return render_template("suggest.html", error=error)
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")</code></pre></div>
+        Read the <code>suggest</code> function aloud: on a GET, <code>error</code> stays <code>None</code> and the empty form is shown. On a POST, check the values; if they're fine, save and redirect, otherwise fall through and show the form with the error.
+      </li>
+      <li><strong>Add it to the nav</strong>
+        In <code>base.html</code>, add <code>&lt;a href="{{ url_for('suggest') }}"&gt;Suggest a game&lt;/a&gt;</code> after the Games link.
+      </li>
+      <li><strong>Test like a tester</strong>
+        Submit: a normal game; a blank title; a title of only spaces; players of <code>0</code>. Then open F12 → Elements, delete <code>min="1"</code> from the players box and submit <code>-5</code>. Your server should catch every bad one.
+      </li>
+      <li><strong>Notice the problem</strong>
+        Add a suggestion, then save <code>app.py</code> (any tiny change) so Flask reloads. Refresh <code>/games</code>. Where did your suggestion go?
+        <div class="note"><strong>Why:</strong> the list lives in the server's memory. When the program restarts, it's rebuilt from the code. To keep data, it has to be stored outside the program — in a <strong>database</strong>. That's Lessons 6 to 8.</div>
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> A valid suggestion appears on the Games page straight away</label>
+      <label><input type="checkbox" id="c2"> A blank title or 0 players shows the error message and adds nothing</label>
+      <label><input type="checkbox" id="c3"> After adding a game, refreshing <code style="background:rgba(255,255,255,.12);color:#fff">/games</code> does not add it twice</label>
+    </div>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Remove <code>methods=["GET", "POST"]</code> from the route</td><td>What status code do you get when you submit? What does its name mean?</td></tr>
+        <tr><td>Delete <code>name="title"</code> from the title input</td><td>Why does every submission now fail validation?</td></tr>
+        <tr><td>Replace the <code>redirect(…)</code> line with <code>return render_template("games.html", games=games)</code>, submit, then refresh</td><td>What does the browser ask you? What happens to the list if you say yes?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: don't make them retype</h2>
+    <p>When validation fails, the form comes back empty. Make the title box keep what was typed by giving it <code>value="{{ request.form.get('title', '') }}"</code>. Then do the same for players. Why is it safe to put the user's text into the page here? (Think back to Lesson 4.)</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://flask.palletsprojects.com/en/stable/quickstart/#the-request-object">Flask Quickstart — The Request Object</a>, then <em>Redirects and Errors</em> just below it. For the HTML side, <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form">MDN — the &lt;form&gt; element</a>.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or ask Claude to trace what happens, line by line, when the form is submitted.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0004-pages-built-from-data.html">← Lesson 4 · Pages built from data</a>
+    <a href="0006-adding-mariadb-with-compose.html">Lesson 6 · Adding MariaDB with Compose →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'Which HTTP method does a browser use when you click an ordinary link?',
+      options: ['POST', 'PUT', 'SEND', 'GET'], answer: 3,
+      why: 'Links and typed URLs send GET. Forms send POST when you write <code>method="post"</code>.' },
+    { q: 'A form has <code>&lt;input name="email"&gt;</code>. How does Flask read what was typed?',
+      options: ['request.form.get("email")', 'request.args.get("input")', 'request.email.get("form")', 'request.input.get("email")'], answer: 0,
+      why: 'POSTed form fields are in <code>request.form</code>, keyed by each input\'s <code>name</code>.' },
+    { q: 'Why redirect after a successful POST instead of returning a page?',
+      options: ['Redirects make pages load faster', 'Refreshing would resend the data', 'Flask cannot render after POST', 'The form would lose styling'], answer: 1,
+      why: 'Post/Redirect/Get means a refresh repeats a harmless GET, not the POST that saved the data.' },
+    { q: 'Your form has <code>required</code> on the title box. Should the server still check it?',
+      options: ['No, the browser checks it', 'Only for users logged in', 'Yes, browser checks are bypassable', 'Only when running in Docker'], answer: 2,
+      why: 'Anyone can edit the HTML or send a request without a browser. Validate on the server every time.' },
+    { q: 'Submitting gives <strong>405 Method Not Allowed</strong>. What is missing from the route?',
+      fill: ['methods=["GET", "POST"]', "methods=['GET', 'POST']", 'methods=["GET","POST"]', "methods=['GET','POST']", 'methods'],
+      why: 'Without <code>methods=["GET", "POST"]</code> a route only accepts GET, so the POST is refused.' }
+  ]);
+}
+</script>
+</body>
+</html>

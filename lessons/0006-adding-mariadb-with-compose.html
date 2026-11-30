@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 · Adding MariaDB with Compose</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="crumbs"><a href="../index.html">Full-stack with Flask</a> · Lesson 6 of 8</p>
+      <h1>Adding MariaDB with Compose</h1>
+      <p>Your suggestions vanished because they lived in memory. A database server stores data on disk and keeps it safe. With Compose, adding one is a few lines of YAML.</p>
+      <p class="win"><strong>Your win today:</strong> a MariaDB container running beside Flask, with a <code style="background:rgba(255,255,255,.12);color:#fff">games</code> table you can query from the terminal — and that survives a restart.</p>
+    </div>
+    <svg viewBox="0 0 520 280" role="img" aria-label="Diagram: Docker Compose runs two services on a shared network, web (Flask) and db (MariaDB). web reaches the database using the hostname db. MariaDB stores its files in a named volume called db-data, and runs db/init.sql the first time it starts.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8fd3ff"/></marker></defs>
+      <rect x="8" y="12" width="504" height="190" rx="14" fill="none" stroke="#8fd3ff" stroke-dasharray="6 6" stroke-opacity=".7"/>
+      <text x="24" y="36" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">compose.yaml · one shared network</text>
+      <rect x="30" y="56" width="170" height="120" rx="12" fill="#ff5c8a" fill-opacity=".14" stroke="#ff5c8a"/>
+      <text x="115" y="96" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="17">web</text>
+      <text x="115" y="118" text-anchor="middle" fill="#ffd0dd" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12.5">Flask · port 5000</text>
+      <rect x="318" y="56" width="170" height="120" rx="12" fill="#12355a" stroke="#8fd3ff"/>
+      <ellipse cx="403" cy="86" rx="24" ry="7" fill="none" stroke="#8fd3ff"/>
+      <path d="M379 86v22c0 4 11 7 24 7s24-3 24-7V86" fill="none" stroke="#8fd3ff"/>
+      <text x="403" y="140" text-anchor="middle" fill="#fff" font-family="Hanken Grotesk, system-ui, sans-serif" font-weight="800" font-size="17">db</text>
+      <text x="403" y="160" text-anchor="middle" fill="#cfe3f5" font-family="Hanken Grotesk, system-ui, sans-serif" font-size="12.5">MariaDB · port 3306</text>
+      <path d="M200 116H312" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ar)"/>
+      <text x="256" y="106" text-anchor="middle" fill="#8fd3ff" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11.5">host = "db"</text>
+      <rect x="318" y="222" width="170" height="44" rx="10" fill="#0a2540" stroke="#b8f25c"/>
+      <text x="403" y="249" text-anchor="middle" fill="#b8f25c" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">volume: db-data</text>
+      <path d="M403 176V218" stroke="#b8f25c" stroke-width="2"/>
+      <rect x="30" y="222" width="190" height="44" rx="10" fill="#0a2540" stroke="#8fd3ff" stroke-opacity=".6"/>
+      <text x="125" y="249" text-anchor="middle" fill="#cfe3f5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="12">db/init.sql (first run)</text>
+      <path d="M220 244C270 244 300 200 330 178" stroke="#8fd3ff" stroke-width="2" fill="none" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+<div class="col">
+  <p class="meta"><span>⏱ About 45 minutes</span><span>Needs: your Lesson 5 project</span><span>Builds on: <a href="0002-flask-in-a-container.html">Lesson 2</a> &amp; <a href="0005-forms.html">Lesson 5</a></span></p>
+
+  <section id="ideas">
+    <h2>Four ideas you need today</h2>
+
+    <h3>1 · A service's name is its address</h3>
+    <p>Compose puts all your services on one private network. Each can reach the others using the <strong>service name</strong> as a hostname — so from inside <code>web</code>, the database is simply at <code>db</code>. That's why the browser doesn't need a port for the database: only Flask talks to it.</p>
+    <p class="cite">Source: <a href="https://docs.docker.com/compose/how-tos/networking/">Docker docs — Networking in Compose</a></p>
+
+    <h3>2 · Environment variables set the database up</h3>
+    <p>The official <code>mariadb</code> image reads settings when it first starts. <code>MARIADB_ROOT_PASSWORD</code> is required; <code>MARIADB_DATABASE</code> creates a database, and <code>MARIADB_USER</code> + <code>MARIADB_PASSWORD</code> create a user with full access to it.</p>
+    <p class="cite">Source: <a href="https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/mariadb-server-docker-official-image-environment-variables">MariaDB docs — Docker Official Image environment variables</a></p>
+
+    <h3>3 · A named volume keeps data when containers go</h3>
+    <p><code>docker compose down</code> deletes containers, and anything saved inside them. A <strong>named volume</strong> stores the database files on your computer, outside the container, so they survive. <code>docker compose down -v</code> deletes the volumes too — a full reset.</p>
+    <p class="cite">Source: <a href="https://docs.docker.com/compose/gettingstarted/">Docker Compose Quickstart — persistence</a></p>
+
+    <h3>4 · Wait until the database is actually ready</h3>
+    <p>MariaDB takes a few seconds to start. A <strong>healthcheck</strong> lets Docker test when it's ready, and <code>depends_on</code> with <code>condition: service_healthy</code> makes <code>web</code> wait for it. The MariaDB image includes a <code>healthcheck.sh</code> script for exactly this.</p>
+    <p class="cite">Source: <a href="https://mariadb.com/docs/server/server-management/automated-mariadb-deployment-and-administration/docker-and-mariadb/using-healthcheck-sh">MariaDB docs — Using healthcheck.sh</a></p>
+  </section>
+
+  <section id="build">
+    <h2>Build it</h2>
+    <div class="tree">my-flask-site/
+├── <b>db/</b>
+│   └── <b>init.sql</b>          ← new: creates and fills the table
+├── compose.yaml          ← adds the db service
+├── .dockerignore         ← one new line
+└── (everything else unchanged)</div>
+
+    <ol class="steps">
+      <li><strong>Stop what's running</strong>
+        <kbd>Ctrl</kbd>+<kbd>C</kbd>, then <code>docker compose down</code>.
+      </li>
+      <li><strong>Write the setup script</strong>
+        Make a <code>db</code> folder and create <code>db/init.sql</code>. It's the same four games as your Python list — now as a table.
+        <div class="code"><span class="file">db/init.sql</span><pre><code>CREATE TABLE games (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(100) NOT NULL,
+  genre VARCHAR(50) NOT NULL,
+  players INT NOT NULL DEFAULT 1,
+  favourite BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+INSERT INTO games (title, genre, players, favourite) VALUES
+  ('Minecraft', 'Sandbox', 8, TRUE),
+  ('Rocket League', 'Sports', 4, FALSE),
+  ('Among Us', 'Party', 10, FALSE),
+  ('Stardew Valley', 'Farming', 4, TRUE);</code></pre></div>
+        Any <code>.sql</code> file mounted into <code>/docker-entrypoint-initdb.d</code> runs <strong>once</strong>, the first time the database starts with an empty volume.
+      </li>
+      <li><strong>Add the database service</strong>
+        Replace <code>compose.yaml</code>. The <code>web</code> service gains <code>environment</code> (the connection details Flask will use in Lesson 7) and <code>depends_on</code>.
+        <div class="code"><span class="file">compose.yaml</span><pre><code>services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: pixel
+      DB_PASSWORD: pixelpass
+      DB_NAME: pixelclub
+    depends_on:
+      db:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+        - action: rebuild
+          path: requirements.txt
+
+  db:
+    image: mariadb:lts
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass
+      MARIADB_DATABASE: pixelclub
+      MARIADB_USER: pixel
+      MARIADB_PASSWORD: pixelpass
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  db-data:</code></pre></div>
+        <div class="note warn"><strong>About these passwords.</strong> They're fine for a practice project that only runs on your computer. Never put a real password in a file you share or upload — the stretch task shows the better way.</div>
+      </li>
+      <li><strong>Keep the SQL out of the Flask image</strong>
+        Add <code>db/</code> as a new line at the end of <code>.dockerignore</code>. The web container doesn't need it.
+      </li>
+      <li><strong>Start both services</strong>
+        <div class="code"><pre><code>docker compose up --watch</code></pre></div>
+        The first time, Docker downloads the MariaDB image (a minute or two). In a <em>second</em> terminal, run <code>docker compose ps</code> until <code>db</code> says <code>healthy</code>.
+      </li>
+      <li><strong>Talk to the database directly</strong>
+        In the second terminal, open the MariaDB client <em>inside</em> the db container:
+        <div class="code"><pre><code>docker compose exec db mariadb -u pixel -ppixelpass pixelclub</code></pre></div>
+        (No space after <code>-p</code>.) At the <code>MariaDB [pixelclub]&gt;</code> prompt:
+        <div class="code"><pre><code>SHOW TABLES;
+SELECT * FROM games;
+INSERT INTO games (title, genre, players) VALUES ('Tetris', 'Puzzle', 1);
+SELECT title FROM games;
+exit</code></pre></div>
+      </li>
+      <li><strong>Prove it persists</strong>
+        Stop everything (<kbd>Ctrl</kbd>+<kbd>C</kbd>, <code>docker compose down</code>), start it again, and repeat the <code>SELECT</code>. Tetris is still there — unlike your Lesson 5 suggestions.
+      </li>
+    </ol>
+
+    <div class="check">
+      <h3>Checkpoint — tick these off</h3>
+      <label><input type="checkbox" id="c1"> <code style="background:rgba(255,255,255,.12);color:#fff">docker compose ps</code> shows <em>db</em> as healthy and <em>web</em> running</label>
+      <label><input type="checkbox" id="c2"> <code style="background:rgba(255,255,255,.12);color:#fff">SELECT * FROM games;</code> shows the four starter games</label>
+      <label><input type="checkbox" id="c3"> A row I inserted was still there after <code style="background:rgba(255,255,255,.12);color:#fff">down</code> and <code style="background:rgba(255,255,255,.12);color:#fff">up</code></label>
+    </div>
+    <p>The website itself still uses the Python list. Connecting the two is Lesson 7.</p>
+  </section>
+
+  <section id="break">
+    <h2>Break it on purpose</h2>
+    <table>
+      <thead><tr><th>Do this</th><th>Then check…</th></tr></thead>
+      <tbody>
+        <tr><td>Run <code>docker compose down -v</code>, then <code>up</code> again</td><td>Is Tetris still there? Are the four starter games? Why the difference?</td></tr>
+        <tr><td>Change <code>MARIADB_PASSWORD</code> in both places to something new, restart <em>without</em> <code>-v</code>, and log in with the new password</td><td>Why is it refused? When are those variables actually used?</td></tr>
+        <tr><td>Add a deliberate typo to <code>init.sql</code>, then <code>down -v</code> and <code>up</code></td><td>Find the error in the <code>db</code> logs. What state is the database left in?</td></tr>
+      </tbody>
+    </table>
+    <p class="cite">Lesson: setup only runs on an empty volume. If you change <code>init.sql</code> or the database variables, reset with <code>docker compose down -v</code> — which deletes the data.</p>
+  </section>
+
+  <section id="quiz-sec">
+    <h2>Check yourself</h2>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <section id="stretch">
+    <h2>Stretch: move secrets into <code>.env</code></h2>
+    <p>Compose automatically reads a file called <code>.env</code> next to <code>compose.yaml</code>. Put <code>DB_PASSWORD=pixelpass</code> in it, then write <code>${DB_PASSWORD}</code> in <code>compose.yaml</code> wherever the password appears. Add <code>.env</code> to your <code>.gitignore</code> so it's never uploaded. (<a href="https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/">Docker docs — Interpolation</a>)</p>
+  </section>
+
+  <section id="read">
+    <h2>Read next</h2>
+    <p><strong>Primary source:</strong> <a href="https://hub.docker.com/_/mariadb">The official mariadb image on Docker Hub</a> — read “How to use this image”, the environment variables, and “Initializing the database contents”.</p>
+    <div class="note"><strong>Stuck or curious?</strong> Ask your teacher — or paste the output of <code>docker compose logs db</code> into Claude and ask what's wrong.</div>
+  </section>
+
+  <nav class="next">
+    <a href="0005-forms.html">← Lesson 5 · Forms</a>
+    <a href="0007-reading-from-the-database.html">Lesson 7 · Reading from the database →</a>
+  </nav>
+</div>
+</main>
+
+<script src="../assets/course.js"></script>
+<script>
+{
+  Course.quiz('#quiz', [
+    { q: 'Inside the <code>web</code> container, what hostname reaches the database service called <code>db</code>?',
+      options: ['localhost', 'db', '127.0.0.1', 'mariadb'], answer: 1,
+      why: 'On a Compose network, each service is reachable by its service name. <code>localhost</code> would be the web container itself.' },
+    { q: 'What does <code>docker compose down -v</code> do that plain <code>down</code> does not?',
+      options: ['Stops the web service only', 'Rebuilds every image from scratch', 'Deletes the named data volumes', 'Shows the verbose log output'], answer: 2,
+      why: '<code>-v</code> removes named volumes as well, permanently deleting the database files.' },
+    { q: 'You edit <code>init.sql</code> and restart with plain <code>up</code>. Nothing changes. Why?',
+      options: ['Init runs on empty volumes', 'SQL needs a full rebuild', 'Watch ignores all SQL files', 'MariaDB caches every old file'], answer: 0,
+      why: 'Initialisation scripts only run when the data volume is empty. Reset with <code>down -v</code> to run them again.' },
+    { q: 'What does <code>condition: service_healthy</code> under <code>depends_on</code> do?',
+      options: ['Restarts db when it crashes', 'Checks the web container health', 'Speeds up the database start', 'Waits for db before web'], answer: 3,
+      why: 'It holds the dependent service back until the dependency\'s healthcheck passes.' },
+    { q: 'Type the environment variable that the official MariaDB image uses to create a database on first start.',
+      fill: ['MARIADB_DATABASE', 'MYSQL_DATABASE'],
+      why: '<code>MARIADB_DATABASE</code> creates the database; <code>MARIADB_USER</code> and <code>MARIADB_PASSWORD</code> create a user who can use it.' }
+  ]);
+}
+</script>
+</body>
+</html>
